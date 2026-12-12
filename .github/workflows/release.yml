@@ -74,6 +74,8 @@ jobs:
         run: |
           python -m radar_bench.cli artifacts fetch --suite decisive-v1.2 --output-root "$RUNNER_TEMP/radar-artifacts"
           python -m radar_bench.cli artifacts verify --suite decisive-v1.2 --artifact-root "$RUNNER_TEMP/radar-artifacts"
+      - name: Preload the pinned protocol smoke image (acquisition)
+        run: docker pull mirror.gcr.io/library/python@sha256:63669fd2563fa90b0442fa7b568e66e3667755636cda086d7bcaaa895f66fe39
       - name: Run real external protocol experiment smoke
         run: python scripts/run_protocol_smoke.py --artifact-root "$RUNNER_TEMP/radar-artifacts" --output "$RUNNER_TEMP/protocol-smoke.json"
       - name: Upload protocol smoke receipt

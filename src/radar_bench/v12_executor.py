@@ -146,7 +146,7 @@ class V12ExperimentExecutor:
         if not isinstance(env, Mapping):
             return None
         argv = [
-            "docker", "run", "--name", "radar-v12-exp-" + uuid.uuid4().hex[:12],
+            "docker", "run", "--pull=never", "--name", "radar-v12-exp-" + uuid.uuid4().hex[:12],
             "--network=none", "--read-only", "--cap-drop=ALL", "--security-opt=no-new-privileges",
             "--user=0:0" if preparation else "--user=65532:65532", "--memory=512m", "--memory-swap=512m", "--cpus=1", "--pids-limit=128",
             "--ulimit", "nofile=1024:1024", "--ulimit", "core=0:0",
@@ -356,7 +356,7 @@ class V12ExperimentExecutor:
         docker = shutil.which("docker") or "docker"
         name = "radar-v12-inventory-" + uuid.uuid4().hex[:12]
         argv = [
-            docker, "run", "--name", name, "--network=none", "--read-only", "--cap-drop=ALL",
+            docker, "run", "--pull=never", "--name", name, "--network=none", "--read-only", "--cap-drop=ALL",
             "--security-opt=no-new-privileges", "--user=0:0", "--memory=512m", "--memory-swap=512m",
             "--cpus=1", "--pids-limit=128", "--tmpfs", "/tmp:rw,noexec,nosuid,nodev,size=256m,mode=1777",  # nosec B108 - container-local tmpfs, never a host path
             "--mount", f"type=volume,source={volume_name},dst=/input,readonly",
