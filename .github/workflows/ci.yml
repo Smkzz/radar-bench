@@ -108,7 +108,7 @@ jobs:
           SMOKE="$RUNNER_TEMP/radar-sdist-smoke"
           mkdir -p "$SMOKE"
           python -m venv "$SMOKE/venv"
-          "$SMOKE/venv/bin/python" -m pip install --no-deps setuptools==83.0.0
+          "$SMOKE/venv/bin/python" -m pip install --no-deps setuptools==84.1.0
           "$SMOKE/venv/bin/python" -m pip install --no-deps --no-build-isolation "$RUNNER_TEMP"/radar-dist/*.tar.gz
           cd "$SMOKE"
           "$SMOKE/venv/bin/radar-bench" --version
