@@ -86,7 +86,11 @@ Store artifacts outside the source checkout when possible:
 Verification is local-only and fails closed on missing files, changed sizes or
 digests, unexpected hosts, unsafe archives, redirects, and extra files. A
 `READY` artifact inventory is a prerequisite, not evidence of a completed
-benchmark. Acquire the required digest-pinned images during preparation too.
+benchmark. In a separate preparation phase, fetch or load the approved
+candidate and evaluator runtime images by exact digest onto the same Docker
+daemon. Evaluation uses `--pull=never` for all v1.2 containers, including
+experiments and preparation helpers; missing local images fail closed.
+The evaluation receipt does not attest that earlier acquisition was offline.
 
 ## 3. Validate the evaluator asset and candidate contract
 

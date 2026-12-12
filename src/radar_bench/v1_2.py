@@ -247,7 +247,7 @@ def validate_experiment_request(request: Mapping[str, Any]) -> list[str]:
 
     errors: list[str] = []
     capability = request.get("capability")
-    if capability not in CAPABILITIES:
+    if not isinstance(capability, str) or capability not in CAPABILITIES:
         return ["UNSUPPORTED_CAPABILITY"]
     parameters = request.get("parameters", {})
     if not isinstance(parameters, Mapping):
@@ -316,14 +316,16 @@ def validate_prediction(prediction: Mapping[str, Any]) -> list[str]:
     errors: list[str] = []
     if set(prediction) != TERMINAL_KEYS:
         errors.append("terminal prediction fields are not strict")
-    if prediction.get("disposition") not in DISPOSITIONS:
+    disposition = prediction.get("disposition")
+    if not isinstance(disposition, str) or disposition not in DISPOSITIONS:
         errors.append("invalid terminal disposition")
     if not isinstance(prediction.get("candidate_induced"), bool):
         errors.append("candidate_induced must be boolean")
     component = prediction.get("causal_component")
     if component is not None and not isinstance(component, str):
         errors.append("causal_component must be string or null")
-    if prediction.get("semantic_intent") not in SEMANTIC_INTENTS:
+    semantic_intent = prediction.get("semantic_intent")
+    if not isinstance(semantic_intent, str) or semantic_intent not in SEMANTIC_INTENTS:
         errors.append("invalid semantic_intent")
     owner = prediction.get("action_owner")
     if owner is not None and not isinstance(owner, str):
@@ -767,7 +769,7 @@ def build_candidate_docker_argv(image: str, candidate_argv: Sequence[str], conta
         raise ValueError("invalid candidate container name")
     if not candidate_argv or any(not isinstance(item, str) or not item for item in candidate_argv):
         raise ValueError("candidate argv must be a non-empty string list")
-    argv = ["docker", "run", "-i", "--rm", "--name", container_name, "--network=none", "--read-only", "--cap-drop=ALL", "--security-opt=no-new-privileges", "--user=65532:65532", "--memory=512m", "--memory-swap=512m", "--cpus=1", "--pids-limit=128", "--ulimit", "nofile=1024:1024", "--ulimit", "core=0:0", "--tmpfs", "/tmp:rw,noexec,nosuid,nodev,size=64m,mode=1777"]  # nosec B108 - container-local tmpfs, never a host path
+    argv = ["docker", "run", "--pull=never", "-i", "--rm", "--name", container_name, "--network=none", "--read-only", "--cap-drop=ALL", "--security-opt=no-new-privileges", "--user=65532:65532", "--memory=512m", "--memory-swap=512m", "--cpus=1", "--pids-limit=128", "--ulimit", "nofile=1024:1024", "--ulimit", "core=0:0", "--tmpfs", "/tmp:rw,noexec,nosuid,nodev,size=64m,mode=1777"]  # nosec B108 - container-local tmpfs, never a host path
     if resource_mount is not None:
         host_path, container_path = resource_mount
         if not host_path.is_absolute() or not container_path.startswith("/") or container_path == "/":
@@ -781,12 +783,17 @@ def build_candidate_docker_argv(image: str, candidate_argv: Sequence[str], conta
 def validate_sandbox_argv(argv: Sequence[str]) -> list[str]:
     lowered = [str(item).lower() for item in argv]
     errors: list[str] = []
-    required = ("--network=none", "--read-only", "--cap-drop=all", "--security-opt=no-new-privileges", "--user=65532:65532", "--memory=512m", "--memory-swap=512m", "--cpus=1", "--pids-limit=128", "--tmpfs")
+    required = ("--pull=never", "--network=none", "--read-only", "--cap-drop=all", "--security-opt=no-new-privileges", "--user=65532:65532", "--memory=512m", "--memory-swap=512m", "--cpus=1", "--pids-limit=128", "--tmpfs")
     for flag in required:
         if flag not in lowered:
             errors.append(f"missing sandbox flag: {flag}")
     forbidden = ("--privileged", "--network=host", "--pid=host", "--ipc=host", "--uts=host", "/var/run/docker.sock", "--device")
     errors.extend(f"forbidden sandbox flag: {flag}" for flag in forbidden if flag in lowered)
+    # The canonical no-pull option must be a Docker flag, not candidate argv.
+    image_index = next((index for index, value in enumerate(lowered) if IMAGE_DIGEST.fullmatch(value)), len(lowered))
+    pull_flags = [arg for arg in lowered[:image_index] if arg == "--pull" or arg.startswith("--pull=")]
+    if lowered[1:3] != ["run", "--pull=never"] or pull_flags != ["--pull=never"]:
+        errors.append("Docker no-pull policy must precede the image")
     if lowered.count("--network=none") != 1 or lowered.count("--read-only") != 1 or lowered.count("--cap-drop=all") != 1:
         errors.append("duplicate isolation flag")
     return errors
@@ -1072,7 +1079,7 @@ class ExternalCandidateProtocol:
                     break
                 try:
                     message = json.loads(frame.decode("utf-8"))
-                except (ValueError, UnicodeDecodeError):
+                except (ValueError, UnicodeDecodeError, RecursionError):
                     errors.append("CANDIDATE_NON_JSON_OUTPUT")
                     continue
                 if not isinstance(message, dict):
@@ -1082,7 +1089,11 @@ class ExternalCandidateProtocol:
                 if not isinstance(episode_id, str) or episode_id not in mapping:
                     errors.append("UNKNOWN_EPISODE_ID")
                     continue
-                message_errors = validate_protocol_message(message)
+                try:
+                    message_errors = validate_protocol_message(message)
+                except (TypeError, ValueError, RecursionError):
+                    errors.append("CANDIDATE_INVALID_MESSAGE")
+                    continue
                 if message_errors:
                     errors.extend(message_errors)
                     continue
@@ -1402,6 +1413,8 @@ def _runtime_audit(root: Path) -> dict[str, Any]:
 def evaluate_v12(root: Path, *, candidate_image: str | None = None, candidate_argv: Sequence[str] | None = None, evaluator_bundle_path: Path | None = None, artifact_root: Path | None = None, candidate_command: Sequence[str] | str | None = None) -> dict[str, Any]:
     """Evaluate only after candidate-only sufficiency and runtime gates pass."""
 
+    # Acquisition is a separate operator action. Evaluation uses only local
+    # images (Docker enforces --pull=never at every v1.2 container launch).
     candidate_audit = candidate_bundle_audit(root)
     runtime_audit = _runtime_audit(root)
     result: dict[str, Any] = {"schema_version": V12_PROTOCOL_VERSION, "suite_id": V12_SUITE_ID, "release_version": V12_RELEASE_VERSION, "status": "BLOCKED", "candidate_gold_visible": False, "candidate_repository_visible": False, "network_used": False, "episode_ids": "evaluator-only-random-per-run", "candidate_bundle": candidate_audit, "runtime": runtime_audit, "artifact_root": "external-artifact-root" if artifact_root else None, "blockers": []}

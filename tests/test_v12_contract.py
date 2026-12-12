@@ -241,6 +241,28 @@ def test_v12_pure_validation_lanes_cover_invalid_and_valid_packets() -> None:
     assert v12.validate_prediction({})
 
 
+@pytest.mark.parametrize("value", [None, 42, False, [], {}])
+def test_protocol_enum_type_validation(value: object) -> None:
+    assert v12.validate_experiment_request({"capability": value}) == [
+        "UNSUPPORTED_CAPABILITY"
+    ]
+    prediction = {
+        "disposition": "ABSTAINED",
+        "candidate_induced": False,
+        "causal_component": None,
+        "semantic_intent": "not-applicable",
+        "action_owner": None,
+        "evidence_ids": [],
+    }
+    assert v12.validate_prediction(prediction) == []
+    assert v12.validate_prediction({**prediction, "disposition": value}) == [
+        "invalid terminal disposition"
+    ]
+    assert v12.validate_prediction({**prediction, "semantic_intent": value}) == [
+        "invalid semantic_intent"
+    ]
+
+
 def test_v12_mapping_packets_sandbox_and_manifest_helpers(tmp_path: Path) -> None:
     candidate = json.loads((ROOT / "candidate/decisive-v1.2/candidate-bundle.json").read_text(encoding="utf-8"))
     episodes = v12.generate_episode_ids()
@@ -252,6 +274,11 @@ def test_v12_mapping_packets_sandbox_and_manifest_helpers(tmp_path: Path) -> Non
     image = "registry.example/python@sha256:" + "a" * 64
     argv = v12.build_candidate_docker_argv(image, ["python", "-c", "pass"], "radar-candidate-test")
     assert v12.validate_sandbox_argv(argv) == []
+    assert argv[:3] == ["docker", "run", "--pull=never"]
+    # Candidate arguments cannot stand in for evaluator-side Docker flags.
+    misplaced = [arg for arg in argv if arg != "--pull=never"] + ["--pull=never"]
+    assert v12.validate_sandbox_argv(misplaced)
+    assert v12.validate_sandbox_argv([*argv[:3], "--pull=missing", *argv[3:]])
     assert v12.verify_actual_container_config({})
     manifest = v12.build_file_manifest(ROOT, [ROOT / "README.md"])
     assert v12.validate_file_manifest(ROOT, manifest)["valid"] is True
@@ -289,6 +316,7 @@ def test_v12_executor_command_and_cleanup_failure_lanes(tmp_path: Path, monkeypa
     (tmp_path / "input").mkdir()
     argv = executor._docker_argv(runtime, "control", installing, tmp_path / "input", site_volume="radar-v12-site-" + "a" * 16)
     assert argv is not None and "volume-nocopy" in " ".join(argv)
+    assert argv[:3] == ["docker", "run", "--pull=never"]
     assert executor._audit_preparation_output(tmp_path / "input", [])[0] is True
     assert executor("unknown", request)["observation"]["status"] == "EPISODE_NOT_BOUND"
     monkeypatch.setattr(v12_executor_module.shutil, "which", lambda _name: None)

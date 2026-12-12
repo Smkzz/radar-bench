@@ -441,8 +441,9 @@ def test_v12_protocol_constructor_cleanup_and_inspection(monkeypatch: pytest.Mon
     assert protocol._actual_container_config() == []
 
 
+@pytest.mark.parametrize("validator_failure", [False, True])
 def test_v12_protocol_run_full_terminal_state_with_fake_process(
-    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, validator_failure: bool
 ) -> None:
     protocol = v12.ExternalCandidateProtocol(
         "registry/python@sha256:" + "a" * 64,
@@ -510,12 +511,23 @@ def test_v12_protocol_run_full_terminal_state_with_fake_process(
     fake = FakeProcess()
     monkeypatch.setattr(v12.subprocess, "Popen", lambda *_args, **_kwargs: fake)
     monkeypatch.setattr(protocol, "_actual_container_config", lambda: [])
-    monkeypatch.setattr(protocol, "_cleanup_container", lambda: True)
+    cleanup = []
+    monkeypatch.setattr(protocol, "_cleanup_container", lambda: cleanup.append(True) or True)
+    if validator_failure:
+        def fail_validation(_message: object) -> list[str]:
+            raise TypeError("injected validator error")
+
+        monkeypatch.setattr(v12, "validate_protocol_message", fail_validation)
     result = protocol.run(packets)
     os.close(output_read)
     os.close(error_read)
-    assert result["status"] == "COMPLETED"
-    assert len(result["predictions"]) == len(packets)
+    assert cleanup == [True]
+    if validator_failure:
+        assert result["status"] == "BLOCKED"
+        assert "CANDIDATE_INVALID_MESSAGE" in result["errors"]
+    else:
+        assert result["status"] == "COMPLETED"
+        assert len(result["predictions"]) == len(packets)
 
 
 def test_v12_audits_and_evaluate_gate_paths(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
@@ -2391,7 +2403,11 @@ def test_v12_executor_boundary_and_cleanup_matrix(
 
     capture = BoundedCapture(0, 1, ZERO_DIGEST, False, False, "ok")
     monkeypatch.setattr(executor_module.shutil, "which", lambda _name: "docker")
-    monkeypatch.setattr(executor_module, "run_bounded", lambda *_args, **_kwargs: capture)
+    def run_local_only(argv: list[str], **_kwargs: object) -> BoundedCapture:
+        assert argv[:3] == ["docker", "run", "--pull=never"]
+        return capture
+
+    monkeypatch.setattr(executor_module, "run_bounded", run_local_only)
     monkeypatch.setattr(executor, "_cleanup_container", lambda _name: {"cleanup_verified": False})
     result = executor._run_side({**runtime, "artifacts": []}, "control", ["python", "-c", "pass"], input_dir, {"capability": "rerun"})
     assert result.cleanup_error == "CONTAINER_CLEANUP_UNVERIFIED"
