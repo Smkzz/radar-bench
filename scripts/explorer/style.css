@@ -32,6 +32,7 @@ h3{font-size:15px;line-height:1.36}
 .lead{font-size:17px;max-width:790px;line-height:1.5}
 .filters{display:grid;grid-template-columns:1.35fr .85fr 1.4fr 1fr .8fr 1.25fr;gap:12px;margin:26px 0 12px}
 .filters.slim{grid-template-columns:1fr 1.4fr 1fr;margin-bottom:28px}
+.filters.pairfilters{grid-template-columns:1fr 1.4fr;margin-top:-12px;margin-bottom:22px}
 label{min-width:0;font:600 11px/1.3 Arial,sans-serif;text-transform:uppercase;letter-spacing:.075em;color:#484848}
 select{font:14px/1.2 Arial,sans-serif;text-transform:none;letter-spacing:normal;color:var(--ink);display:block;width:100%;margin-top:7px;padding:7px;min-height:41px;overflow:hidden;text-overflow:ellipsis}
 .facts,.ribbon>span,.legend,.line,.hint{font-size:13px}
@@ -102,7 +103,7 @@ a{color:inherit;text-underline-offset:3px}
 @media(max-width:790px){
  .investigation{grid-template-columns:minmax(0,1fr)}
  header{height:66px}.brand{font-size:21px}.edition{font-size:10px}
- .filters.slim{grid-template-columns:1fr}
+ .filters.slim,.filters.pairfilters{grid-template-columns:1fr}
  nav button{font-size:14px;padding:10px 14px}
  .matrices{gap:14px}.dots{font-size:15px;letter-spacing:1px}
  #verdict{min-height:0;margin-bottom:14px}
@@ -110,7 +111,7 @@ a{color:inherit;text-underline-offset:3px}
 }
 @media(max-width:560px){
  .filters{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 9px}
- .filters.slim{grid-template-columns:1fr}
+ .filters.slim,.filters.pairfilters{grid-template-columns:1fr}
  .edition{display:none}
  nav{display:grid;grid-template-columns:1fr 1fr}
  nav button{padding:10px 3px;font-size:14px}

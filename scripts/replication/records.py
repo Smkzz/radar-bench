@@ -13,9 +13,13 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 from radar_v2 import analysis, acquire
 from radar_v2.files import canonical, digest, lock, read, require, sha, write
 from radar_transfer import analysis as transfer
+from radar_calendar import analysis as annual
 from scripts.replication import (
     certify,
     extras,
+    follow_up,
+    tables,
+    windows,
     interventions,
     model_grid,
     review,
@@ -91,6 +95,8 @@ def audit_files(root):
     grid = root / "grid"
     status = analysis.verify(main)
     paired_status = transfer.report(paired, verify=True)
+    calendar_status = annual.report(root / "calendar", verify=True)
+    follow_up.verify(root / "follow-up")
     require(
         canonical(extras.analyze(main, extra))
         == canonical(read(extra / "extras.json")),
@@ -126,6 +132,12 @@ def audit_files(root):
         suite=base["suite"],
         main=status,
         paired=paired_status,
+        annual=calendar_status,
+        release_checks=dict(
+            paired=windows.python_pairs(paired),
+            calendar=windows.typechecks(root / "calendar"),
+            neighboring_trials=windows.historical(root / "follow-up"),
+        ),
         independent=interventions.validate_study(main),
         process_exits=dict(exits),
         engineering_comparisons=audit_repetitions(root),
@@ -163,6 +175,10 @@ def pack(source, public):
         files[name] = dict(sha256=sha(path), size=path.stat().st_size)
     require(not (public / INDEX).exists(), "preserve existing index")
     public.mkdir(exist_ok=True, parents=True)
+    require(
+        sum(v["size"] for v in files.values()) <= 100_000_000, "record archive size"
+    )
+    summaries = tables.compare(source, public, write=True)
     with ZipFile(public / ARCHIVE, "x") as archive:
         for name in files:
             meta = ZipInfo(name, date_time=(2026, 12, 29, 0, 0, 0))
@@ -175,7 +191,13 @@ def pack(source, public):
             )
     write(
         public / INDEX,
-        dict(archive=ARCHIVE, sha256=sha(public / ARCHIVE), files=files, audit=report),
+        dict(
+            archive=ARCHIVE,
+            sha256=sha(public / ARCHIVE),
+            files=files,
+            summaries=summaries,
+            audit=report,
+        ),
     )
     return report
 
@@ -215,6 +237,10 @@ def verify(public):
         target = Path(tmp) / "evidence"
         stored = restore(public, target)
         actual = audit_files(target)
+        require(
+            stored["summaries"] == tables.compare(target, public),
+            "table inventory differs",
+        )
         require(
             canonical(stored["audit"]) == canonical(actual),
             "offline replication differs",

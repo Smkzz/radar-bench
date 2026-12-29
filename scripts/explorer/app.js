@@ -188,21 +188,57 @@ const operations={T1:['Local GET','Legacy redirects'],T2:['Anchored URL','First 
 const diagnoses={ok:'Pass',deprecation:'Promoted warning',wrapped_deprecation:'Wrapped warning',app:'Removed app argument',
   allow_redirects:'Removed redirects argument',url_quote:'Missing url_quote',before_first_request:'Missing hook',
   soft_unicode:'Missing soft_unicode',contextfilter:'Missing contextfilter',engine_execute:'Missing engine method',iteritems:'Missing iteritems'};
+const studyIntro={
+  transfer:'The Python client and library both change. The setting controls whether DeprecationWarning becomes an error. Read the first decisions against the second acquisition.',
+  adjacent:'The compiler and declaration package come from adjacent year-ends. Each program must type-check. The second setting turns on checking of declarations. Unchanged versions stay in the study.',
+  longer:'These comparisons skip one or more year-ends. The underlying type checks are shared with the adjacent-year comparisons. Several diagnostics can reflect one underlying error.',
+  historical:'Did the same symptom persist in the next stable release? These are specific checks on five previously published cases. They assess repeatability and cannot identify who should repair a defect.'
+};
+const testPurpose={A01:'Read the exact 1.3.4 pickle',A02:'Read-only spline round trip',A03:'Serialize the missing value as None',A04:'Update without the specified warning',A05:'Parse duplicated timestamps'};
+function selectedStudy(){
+  const key=value('study');
+  return key==='transfer'?data.transfer:key==='historical'?null:data.calendar[key];
+}
+function chooseStudy(){
+  const key=value('study'), study=selectedStudy(), inactive=!study?.cases;
+  t('pairIntro',studyIntro[key]);
+  for(const id of ['selectMethod','selectSlot','pairfilters'])$(id).hidden=inactive;
+  if(inactive)return;
+  const labels=key==='transfer'?pkgnames:Object.fromEntries(study.cases.map(v=>[v.family,'TypeScript × '+v.family]));
+  const before=value('pairMethod');
+  options('pairMethod',data.methods.filter(k=>study.methods[k]).map(k=>[k,names[k]]),study.methods[before]?before:'adaptive');
+  options('pair',Object.entries(labels));
+  pairChoices();
+}
 function pairChoices(){
-  if(!data.transfer.cases)return;
-  const key=value('pair');
-  options('operation',data.transfer.cases.map((row,i)=>[i,row]).filter(([,r])=>r.family===key).map(([i,r])=>[i,operations[key][r.operation]+' · '+r.clients.join(' → ')]));
+  const panel=selectedStudy(), key=value('pair'), annual=value('study')!=='transfer';
+  options('operation',panel.cases.map((row,i)=>[i,row]).filter(([,r])=>r.family===key).map(([i,r])=>
+    [i,annual?r.operation+(r.dependencies[0]===r.dependencies[1]?' · same library':''):operations[key][r.operation]+' · '+r.clients.join(' → ')]));
+}
+function earlierReleases(){
+  let html=ribbon('Five historical predicates','Failures per five trials');
+  for(const [key,cases] of Object.entries(data.earlier)){
+    html+='<h2>'+esc(key+' · '+releaseName(data.info[key].component)+' · '+testPurpose[key])+'</h2>';
+    const rows=cases.map((r,i)=>{
+      const state=i===0?'Reference':i===cases.length-1?'Next stable':i===cases.length-2?'Reported release':'Preceding stable';
+      const detail=r.details.map(d=>key==='A03'?
+        esc(d.dtype+' · '+d.second_type+' · '+(d.missing?'missing':'nonmissing')):r.stable?(r.failures_out_of_five[0]?'Symptom present':'Check passed'):'Unstable').join(' / ');
+      const record=[esc(state),esc(r.version),...r.failures_out_of_five.map(x=>x+' / 5'),detail];
+      record.bold=state==='Reported release';return record;
+    });
+    html+=table(['Role','Version','First','Second','Observation'],rows);
+  }
+  html+='<p class="note">A03 distinguishes literal Python None from a missing value. A04 checks a warning after confirming the update. PyPI withdrew pandas 3.0.4. No version recommendation follows from these results.</p>';
+  h('pairBody',html);
 }
 function packages(){
-  const study=data.transfer;
-  if(!study.cases){
-    $('pairfilters').hidden=true;
-    h('pairBody','<p>Panel blocked. The two acquisitions did not agree.</p>');return;
-  }
-  const r=study.cases[Number(value('operation'))], b=Number(value('pairFlip'));
-  const [client,library]=pkgnames[r.family].split(' × ');
+  const study=selectedStudy();
+  if(!study){earlierReleases();return}
+  if(!study.cases){h('pairBody','<p>Panel blocked. The two acquisitions did not agree.</p>');return}
+  const annual=value('study')!=='transfer', r=study.cases[Number(value('operation'))], b=Number(value('pairFlip'));
+  const [client,library]=annual?['TypeScript',r.family]:pkgnames[r.family].split(' × ');
   const verdict={x:client+' alone',y:library+' alone',unknown:'No invariant single'};
-  let html=ribbon('Measured outcome',esc(operations[r.family][r.operation]))+
+  let html=ribbon('Measured outcome',esc(annual?r.operation:operations[r.family][r.operation]))+
     '<p class="hint">'+esc(client)+' '+esc(r.clients.join(' → '))+' &nbsp; / &nbsp; '+esc(library)+' '+esc(r.dependencies.join(' → '))+'</p>';
   const grid=[];
   for(let i=0;i<4;i++){
@@ -210,19 +246,37 @@ function packages(){
     const desc=j=>r.reasons[2*i+j].map(v=>diagnoses[v]||esc(v)).join(', ');
     grid.push([esc(r.clients[dx]),esc(r.dependencies[dy]),desc(0),desc(1)]);
   }
-  html+=table([esc(client),esc(library),'Ignore deprecations','Promote to errors'],grid);
-  html+='<div class="callout"><h2>'+esc(verdict[r.truth])+'</h2><p>The eight cells are stable across five trials and two acquisitions each. A conditional failure can still matter. The test only names a component that is decisive in every stratum.</p></div>';
+  html+=table([esc(client),esc(library),...(annual?['Skip declaration check','Check declarations']:['Ignore deprecations','Promote to errors'])],grid);
   const toName=x=>x==='x'?client:x==='y'?library:'Withhold';
+  const inspected=value('pairMethod'), [label,queries,misses,forecasts]=r.predictions[inspected][b];
+  const known=queries.map(c=>c+' '+(r.signature[parseInt(c,2)]==='1'?'fail':'pass'));
+  const forecast=!forecasts?'The decision makes no deterministic prediction.':
+    queries.length===8?'All eight cells were observed.':
+    misses.length?'The explanation was wrong at '+esc(misses.join(', '))+' among the unobserved cells.':
+    'The explanation predicted all remaining cells correctly.';
+  const physical={x:client,y:library,joint:'Joint effect',either:'Either change',x_context:client+' and context',y_context:library+' and context'};
+  const choices=['client','library','context'].map((_,i)=>[client,library,'context'][i]).filter((_,i)=>r.signature[[3,5,6][i]]==='0');
+  const rollback=r.signature[7]==='0'?'The deployed setting passed.':choices.length?
+    'Single changes that restored this check include '+esc(choices.join(', '))+'.':'No single reversion restored this check.';
+  const decision=label==='unknown'&&inspected==='certificate'?'Neither single fits':(physical[label]||relation[label]);
+  html+='<div class="callout"><h2>'+esc(verdict[r.truth])+'</h2><p>'+rollback+' The pass or failure result repeated across both acquisitions.</p>'+
+    '<p><b>'+esc(names[inspected])+'</b> returned “'+esc(decision)+'”. '+forecast+'</p>'+
+    '<p class="note">'+(queries.length?'Read in order &nbsp; '+esc(known.join(' → ')):'No cells requested.')+'</p>'+
+    '<p class="note">Coordinates always show '+esc(client)+', '+esc(library)+' and setting, in that order. The selected display order changes what the investigator saw.</p></div>';
   const rows=data.methods.filter(k=>r.predictions[k]).map(k=>{
     const [label,queries]=r.predictions[k][b],result=study.methods[k][b],named=['x','y'].includes(label)?label:'unknown';
-    const row=[names[k],esc(toName(named)),String(queries.length),named===r.truth?'Yes':'No',frac(result.accuracy),frac(result.false_single),result.mean_queries.toFixed(2)];
-    row.bold=k==='certificate';return row;
+    const row=['<button class="link" data-inspect="'+k+'">'+names[k]+'</button>',esc(toName(named)),String(queries.length),named===r.truth?'Yes':'No',frac(result.accuracy),frac(result.false_single),frac(result.unqueried_errors),result.mean_queries.toFixed(2)];
+    row.bold=k===inspected;return row;
   });
-  html+='<h2>First-run decisions against the second run</h2><p class="note">The first four columns refer to this table. The last three summarize all 24 overlapping tables with '+direction(b).toLowerCase().replace(' is the library',' as the library')+'.</p>'+
-    table(['Investigator','Named','Cells','Correct','All correct','False singles ↓','Mean cells'],rows);
-  html+='<p class="note">The second run supplies the target through signed differences. A table qualifies for a sole-component claim if all four differences are +1 on that switch and all others are zero. Adjacent pairs share package releases. These four selected families cannot estimate population accuracy.</p>';
+  html+='<h2>First-run decisions against the second run</h2><p class="note">The first four columns refer to this table. The other columns summarize all '+study.cases.length+' overlapping tables with '+direction(b).toLowerCase().replace(' is the library',' as the library')+'. Choose a method to inspect its evidence.</p>'+
+    table(['Investigator','Named','Cells','Correct','All correct','False singles ↓','Missed forecasts ↓','Mean cells'],rows);
+  html+='<p class="note">A forecast is a prediction for a cell left unread. An unclassified answer has no forecast. A dash means no eligible observations. A sole trigger must change the outcome in every matched stratum. A passing reversion does not establish a permanent fix.</p>';
   h('pairBody',html);
+  document.querySelectorAll('[data-inspect]').forEach(btn=>btn.onclick=()=>{
+    $('pairMethod').value=btn.dataset.inspect;packages();document.querySelector('#pairBody .callout').scrollIntoView({block:'center'});
+  });
 }
+
 const presets=[['00001111','X alone'],['00110011','Y alone'],['00000011','Joint requirement'],['00111111','Either change'],
   ['01010101','Context alone'],['00000101','Conditional X'],['00010001','Conditional Y'],['11111111','Always fails'],
   ['00000000','Always passes'],['00110000','Masked library effect'],['01110111','Competing causes'],['00001110','One cell away from X']];
@@ -261,7 +315,8 @@ function start(){
   options('note',[[0,'X → 1, Y → 2'],[1,'X → 2, Y → 1'],[2,'Unavailable']]);
   options('cohort',[['compatibility','Primary · 8 libraries'],['historical','Historical · 5 incidents']]);
   options('scale',[['count','Counts'],['percent','Percentages']]);
-  options('pair',Object.entries(pkgnames));pairChoices();
+  options('study',[['transfer','Python releases'],['adjacent','TypeScript · adjacent years'],['longer','TypeScript · longer windows'],['historical','Historical follow-up']]);
+  chooseStudy();
   options('pattern',[...presets,['custom','Custom table']],signature);
   $('pattern').lastElementChild.disabled=true;
   options('init',[['pretrained','Pretrained Pythia'],['reinitialized','Fresh initialization']]);
@@ -269,7 +324,8 @@ function start(){
   for(const id of ['family','work','method','seed','flip','note'])$(id).onchange=()=>drawTrial(0);
   for(const id of ['scale','cohort','scoreSeed'])$(id).onchange=compare;
   $('pair').onchange=()=>{pairChoices();packages()};
-  $('operation').onchange=$('pairFlip').onchange=packages;
+  $('study').onchange=()=>{chooseStudy();packages()};
+  $('operation').onchange=$('pairFlip').onchange=$('pairMethod').onchange=packages;
   $('pattern').onchange=()=>{signature=value('pattern');model()};
   $('init').onchange=$('axes').onchange=model;
   $('restart').onclick=()=>drawTrial(0);$('end').onclick=()=>drawTrial(20);

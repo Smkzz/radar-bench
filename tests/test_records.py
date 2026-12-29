@@ -16,6 +16,9 @@ def test_record_roundtrip_and_changed_file(tmp_path, monkeypatch):
         "audit_files",
         lambda work: {"matches": (work / "main" / "data.json").read_bytes() == b"{}\n"},
     )
+    monkeypatch.setattr(
+        records.tables, "build", lambda source: {"test.csv": b"tally\n1\n"}
+    )
     assert records.pack(source, public) == {"matches": True}
     assert records.verify(public) == {"matches": True}
     index = records.restore(public, target)
@@ -25,6 +28,11 @@ def test_record_roundtrip_and_changed_file(tmp_path, monkeypatch):
         records.restore(public, target)
     with pytest.raises(Blocked):
         records.pack(source, public)
+    summary = public / "test.csv"
+    summary.write_bytes(b"tally\n0\n")
+    with pytest.raises(Blocked, match="CSV summaries"):
+        records.verify(public)
+    summary.write_bytes(b"tally\n1\n")
     archive = public / records.ARCHIVE
     archive.write_bytes(archive.read_bytes() + b"x")
     with pytest.raises(Blocked, match="checksum"):

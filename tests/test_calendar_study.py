@@ -7,6 +7,7 @@ import pytest
 
 from radar_calendar import acquire, analysis, registry
 from radar_v2 import files
+from scripts.replication import windows, tables
 
 
 def example():
@@ -102,6 +103,10 @@ def test_diagnostic_stability_and_slot_counterfactuals(tmp_path):
     assert result["longer"]["targets"] == {"x": 8, "unknown": 4}
     analysis.report(tmp_path)
     assert analysis.report(tmp_path, verify=True) == "FINITE_CALENDAR_ONLY"
+    assert windows.typechecks(tmp_path)["aggregate_rates"] == 560
+    parts = {k: result[k] for k in ("adjacent", "longer")}
+    assert len(tables.panel(parts, True).splitlines()) == 25
+    assert len(tables.decisions(parts).splitlines()) == 57
     cfg = next(acquire.plans(data))
     first = tmp_path / (acquire.record_name(cfg) + ".json")
     doc = deepcopy(files.read(first))

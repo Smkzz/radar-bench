@@ -10,7 +10,7 @@ import tempfile
 from radar_v2 import design, policy, replay
 from radar_v2.acquire import SEEDS
 from radar_v2.files import read, require, sha
-from scripts.replication import alternatives, records
+from scripts.replication import alternatives, records, tables
 
 ASSETS = Path(__file__).resolve().parents[1] / "explorer"
 METHODS = (*policy.POLICIES, *alternatives.PANELS, "certificate")
@@ -101,6 +101,20 @@ def package(main, extra, review, seed, lookup, shared):
     )
 
 
+def presentation(case):
+    return dict(
+        truth=case["truth"],
+        signature=case["signature"],
+        predictions={
+            k: [
+                [v["label"], v["cells"], v["missed_unqueried"], v["prediction"]]
+                for v in rows
+            ]
+            for k, rows in case["predictions"].items()
+        },
+    )
+
+
 def paired(root):
     report = read(root / "transfer.json")
     if report["status"] != "FINITE_TRANSFER_ONLY":
@@ -117,20 +131,14 @@ def paired(root):
             c, d, e = map(int, coords)
             values = {r[6] for r in rows[key] if r[0:4] == [idx + c, d, e, w]}
             reasons.append(sorted(values))
-        results = {
-            method: [[entry["label"], entry["cells"]] for entry in choices]
-            for method, choices in case["predictions"].items()
-        }
         cases.append(
             dict(
+                **presentation(case),
                 family=key,
                 operation=w,
                 clients=case["clients"],
                 dependencies=case["dependencies"],
-                truth=case["truth"],
-                signature=case["signature"],
                 reasons=reasons,
-                predictions=results,
             )
         )
     return dict(
@@ -142,6 +150,56 @@ def paired(root):
             for method, row in report["methods"].items()
         },
     )
+
+
+def calendar(root):
+    doc = read(root / "calendar.json")
+    if doc["status"] != "FINITE_CALENDAR_ONLY":
+        return {key: {"status": doc["status"]} for key in ("adjacent", "longer")}
+    cells = {
+        (v["package"], v["compiler"], v["library"], v["context"]): v
+        for v in doc["cells"]
+    }
+    panels = {}
+    for group in ("adjacent", "longer"):
+        cases = []
+        for case in doc[group]["cases"]:
+            package = case["package"]
+            reasons = []
+            for coords in design.CELLS:
+                c, d, e = map(int, coords)
+                cell = cells[
+                    package,
+                    "typescript-" + case["compilers"][c] + ".tgz",
+                    package + "-" + case["libraries"][d] + ".tgz",
+                    e,
+                ]
+                n = cell["errors"]
+                reasons.append(
+                    ["ok"]
+                    if n == [0]
+                    else ["–".join(map(str, n)) + (" error" if n == [1] else " errors")]
+                )
+            cases.append(
+                dict(
+                    **presentation(case),
+                    family=package,
+                    operation=" → ".join(map(str, case["years"])),
+                    clients=case["compilers"],
+                    dependencies=case["libraries"],
+                    reasons=reasons,
+                )
+            )
+        panels[group] = dict(
+            cases=cases,
+            targets=doc[group]["targets"],
+            status=doc["status"],
+            methods={
+                k: [v["canonical"], v["swapped"]]
+                for k, v in doc[group]["methods"].items()
+            },
+        )
+    return panels
 
 
 def classifiers(root):
@@ -181,6 +239,8 @@ def data(root):
         gold=[v[0] for v in design.GOLD.values()],
         methods=METHODS,
         transfer=paired(root / "paired"),
+        calendar=calendar(root / "calendar"),
+        earlier=read(root / "follow-up" / "summary.json"),
         grid=classifiers(root / "grid"),
     )
 
@@ -210,6 +270,13 @@ if __name__ == "__main__":
     require(not args.out.exists(), "use a new destination")
     with tempfile.TemporaryDirectory() as work:
         extracted = Path(work) / "data"
-        records.restore(args.public, extracted)
+        index = records.restore(args.public, extracted)
+        require(
+            records.audit_files(extracted) == index["audit"], "archive rescore differs"
+        )
+        require(
+            index["summaries"] == tables.compare(extracted, args.public),
+            "tables differ",
+        )
         render(data(extracted), args.out)
     print("Viewer created", args.out.name)

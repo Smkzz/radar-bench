@@ -67,11 +67,13 @@
     <div id="compare"></div>
   </section>
   <section id="packages" hidden>
-    <div class="kicker">03 &nbsp; / &nbsp; Separate transfer study</div>
-    <h1>Two real release changes.</h1>
-    <p class="lead">An installed client and its dependency both change. The setting controls whether deprecation warnings become errors. Compare first-run decisions with the second acquisition.</p>
-    <div class="filters slim" id="pairfilters"><label>Package pair<select id="pair"></select></label><label>Operation and versions<select id="operation"></select></label>
-      <label>Library slot<select id="pairFlip"></select></label></div>
+    <div class="kicker">03 &nbsp; / &nbsp; Separate release checks</div>
+    <h1>What changed across releases?</h1>
+    <p class="lead" id="pairIntro"></p>
+    <div class="filters slim" id="selection"><label>Study<select id="study"></select></label>
+      <label id="selectMethod">Inspect an investigator<select id="pairMethod"></select></label>
+      <label id="selectSlot">Library slot<select id="pairFlip"></select></label></div>
+    <div class="filters pairfilters" id="pairfilters"><label>Package pair<select id="pair"></select></label><label>Operation or years<select id="operation"></select></label></div>
     <div id="pairBody"></div>
   </section>
   <section id="classifier" hidden>
