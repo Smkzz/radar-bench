@@ -34,7 +34,10 @@
   "correction": "docs/CORRECTION.md",
   "baseline_suite": "decisive-v1.1",
   "research_suite": {
-    "id": "interventions-v2.0",
+    "id": "interventions-v2.1",
+    "predecessor": "interventions-v2.0",
+    "predecessor_status": "BLOCKED_INTERPRETATION",
+    "amendment": "docs/MARKED_AMENDMENT.md",
     "distribution": "source-checkout",
     "entrypoint": "python -m radar_v2",
     "protocol": "radar_v2/PROTOCOL.md",

@@ -221,7 +221,7 @@ def classifiers(root):
 def data(root):
     main = root / "main"
     report = read(main / "report.json")
-    require(report["suite"] == "interventions-v2.0", "wrong source")
+    require(report["suite"] == "interventions-v2.1", "wrong source")
     lookup = {}
     history = []
     review = read(root / "review.json")

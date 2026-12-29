@@ -1,4 +1,4 @@
-# Radar Bench 2.0 · intervention study
+# Radar Bench 2.1 · intervention study
 
 **When a deployment fails, which change, if any, can you isolate?** A client,
 a library and the operating context all changed. An investigator may request
@@ -7,15 +7,20 @@ It must identify the observed pattern and decide whether the evidence
 supports naming one component. Routing is a separate decision and requires
 a service agreement.
 
-This source-only research suite is **`interventions-v2.0`**. Run the commands
+This source-only research suite is **`interventions-v2.1`**. Run the commands
 below from the **repository root**. Use Python 3.11–3.13 on the host. The
 packaged `radar-bench` CLI and its decisive suites remain separate.
 
-[Study plan](PROTOCOL.md) · [Implementation](IMPLEMENTATION.md) ·
+[Corrected plan](PROTOCOL.md) · [Blocked predecessor](../docs/MARKED_AMENDMENT.md) · [Implementation](IMPLEMENTATION.md) ·
 [Runtime amendment](../docs/INTERVENTION_RUNTIME.md) ·
 [Candidate interface](INTERFACE.md) ·
 [Paired releases](../radar_transfer/PROTOCOL.md) ·
 [Correction to v1](../docs/CORRECTION.md)
+
+The 2.0 fixture expected an ID from a default call that supplied none.
+That failed study remains part of the record. Version 2.1 explicitly
+requests the deprecated feature. This rerun measures the repaired fixture
+after inspection of the original results.
 
 ## Read one example
 

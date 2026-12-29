@@ -17,7 +17,7 @@ A deployment changed the client, a dependency and the operating context.
 The old system passes and the new one fails. Which change can you isolate,
 and what evidence would justify routing the incident?
 
-## Radar Bench 2.0 · research suite
+## Radar Bench 2.1 · research suite
 
 **The first intervention study is blocked.** Both acquisitions exposed
 a mistaken assumption about a default option. See the [failure record and
@@ -30,7 +30,7 @@ A separate service agreement controls routing to a fictional desk.
 
 | Question | Where to start |
 |---|---|
-| What did the study promise to test? | [Prospective protocol](radar_v2/PROTOCOL.md) and [operating details](radar_v2/IMPLEMENTATION.md) |
+| What did the study promise to test? | [Original plan](radar_v2/PROTOCOL-2.0.md), [revision](radar_v2/PROTOCOL.md) and [operating details](radar_v2/IMPLEMENTATION.md) |
 | Could fewer experiments work? | [Fixed and adaptive designs](docs/INTERVENTION_SENSITIVITY.md) and [when to stop](docs/SINGLE_TRIGGER.md) |
 | Does it work on real package combinations? | [Paired-release protocol](radar_transfer/PROTOCOL.md) and [measurement amendment](docs/TRANSFER_AMENDMENT.md) |
 | How can I evaluate my own investigator? | [JSONL interface and example](radar_v2/INTERFACE.md) |

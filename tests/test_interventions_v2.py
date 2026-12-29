@@ -27,7 +27,7 @@ def mock_policy(key, rows, mat, seed=271828):
     visible = design.public_manifests()
     shuffle = design.shuffle_control(mat, seed)
     doc = dict(
-        suite="interventions-v2.0",
+        suite="interventions-v2.1",
         status="COMPLETED",
         mode="offline-replay",
         seed=seed,
@@ -228,7 +228,7 @@ def test_trial_mutations(problem):
         for t in worker.schedule(seed, key)
     ]
     receipt = dict(
-        suite="interventions-v2.0",
+        suite="interventions-v2.1",
         family=key,
         seed=seed,
         network="none",

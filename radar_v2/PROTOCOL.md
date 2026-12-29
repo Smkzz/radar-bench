@@ -1,11 +1,22 @@
-# Radar Bench · interventions-v2.0
+# Radar Bench · interventions-v2.1
 
-## Prospective protocol for a public replication
+## Protocol for the corrected measurement
 
-**29 December 2026 · Revision 1 · frozen before acquiring the new outcome matrices.**
+**29 December 2026 · Post-hoc revision.** The [prospective 2.0 plan](PROTOCOL-2.0.md)
+preceded the first measurements. That study failed its fixture check. The
+[J03 amendment](../docs/MARKED_AMENDMENT.md) replaces the assumption about a
+default with an explicit request for a deprecated option. We know the 2.0
+measurements and tested the corrected call before this rerun. Keep the
+workloads, release pairs, labels, budgets, policies, analysis and gates
+from the original design. Reuse its presentation IDs and order to pair
+the correction, and collect every trial again. The only intended change
+to the observed exit codes is on J03. Check for 90 exit-code changes per
+acquisition, including 70 binary changes, and unchanged metadata results.
+A different count requires investigation before interpretation.
+
 The v1 audit informed this design. The investigators know the historical outcomes
 and the selected upstream changes. No independent registration, secret test set
-or blinding of the study authors is claimed. This is a new source-only research
+or blinding of the study authors is claimed. This is a source-only research
 suite. The two decisive suites retain their identifiers and denominators.
 
 ### Question
@@ -34,7 +45,7 @@ of a release. Do not equate these changes with upstream bugs.
 | P04 | packaging 21.3 → 22.0 | [LegacyVersion removed](https://github.com/pypa/packaging/blob/22.0/CHANGELOG.rst) |
 | J01 | Lodash 3.10.1 → 4.17.21 | [pluck removed](https://github.com/lodash/lodash/wiki/Changelog) |
 | J02 | Commander 6.2.1 → 7.2.0 | [Where parsed options are stored](https://github.com/tj/commander.js/blob/v7.2.0/CHANGELOG.md) |
-| J03 | marked 7.0.5 → 8.0.1 | [Heading ID default removed](https://github.com/markedjs/marked/blob/v8.0.1/docs/USING_ADVANCED.md) |
+| J03 | marked 7.0.5 → 8.0.1 | [Explicit headerIds option](https://github.com/markedjs/marked/blob/v7.0.5/src/Renderer.ts#L52-L59) [removed](https://github.com/markedjs/marked/blob/v8.0.1/src/Renderer.ts#L43-L45) |
 | J04 | date-fns 1.30.1 → 2.0.0 | [Protected year tokens](https://github.com/date-fns/date-fns/blob/v2.0.0/CHANGELOG.md) |
 
 Report the **five previously exposed incidents A01–A05** separately. Reuse

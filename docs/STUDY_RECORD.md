@@ -23,9 +23,12 @@ the evidence.
 | [Calendar plan](https://github.com/Smkzz/radar-bench/blob/1db20962b21f9238d86fc2b3f03cead0f409be01/radar_calendar/PROTOCOL.md) and [frozen inventory](https://github.com/Smkzz/radar-bench/tree/e5b208ae58dfb748b35f5048c999b8778acc0d7d/radar_calendar) | Specified a cutoff rule before viewing the annual registry lists. Checked all four compilers on a dummy package with passing and failing examples. Both observations are required to test the measurement program. |
 | [Paired-release analysis](https://github.com/Smkzz/radar-bench/blob/c8654fc75b331c32ee7e1430b12f58d7f894ea43/docs/PAIRED_RESULTS.md) | Reported a display-order effect and wrong forecasts even for a rule with 24/24 three-way accuracy. |
 | [Maintenance-series extension](https://github.com/Smkzz/radar-bench/blob/0f7a8bffe363b08c5915e30a40f536be8a65d2af/docs/PATCH_SEQUENCE.md) | The first neighboring run found persistent symptoms for A01 and A03. Specified the remaining patches in both series after seeing that result. |
+| [Maintenance results](https://github.com/Smkzz/radar-bench/blob/de1ee7a1a7ff40a126ecb28659d21fe9020c1372/docs/HISTORICAL_RESULTS.md) | Identified the first passing patch in both series, then checked the release notes against the historical evidence cutoffs. |
+| [Blocked intervention study and 2.1 amendment](https://github.com/Smkzz/radar-bench/blob/62b1c931e7f179496e1443f95247d50ea3fa0185/docs/MARKED_AMENDMENT.md) | After both sets of 2.0 observations, the integrity check identified a shared client assumption. The plan to preserve both presentation decks and change one call was published before generating the 2.0 report or collecting 2.1 trials. |
 
-These commits belong to the development history of [the 2.0 change](https://github.com/Smkzz/radar-bench/pull/26).
-Only the prospective primary protocol sets the decision. Additional checks
+These commits belong to the development history of [the intervention study](https://github.com/Smkzz/radar-bench/pull/26).
+The primary thresholds were fixed in the prospective 2.0 plan. The 2.1
+repair follows inspection of data. It retains the same thresholds. Additional checks
 expose weaknesses or address different questions. They cannot rescue a
 missed gate. The original candidate, the new rule-based investigators and
 the count classifier are different systems.

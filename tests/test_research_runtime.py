@@ -28,7 +28,7 @@ def call(monkeypatch, capsys, module, argv):
 
 def test_cli_identities_and_fresh_outputs(monkeypatch, capsys, tmp_path):
     code, info = call(monkeypatch, capsys, cli, ["describe"])
-    assert code == 0 and info["suite"] == "interventions-v2.0"
+    assert code == 0 and info["suite"] == "interventions-v2.1"
     assert len(info["families"]) == 13 and info["seeds"] == list(acquire.SEEDS)
     for app in (pairs_cli, cli):
         for command in (

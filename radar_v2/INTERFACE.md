@@ -1,4 +1,4 @@
-# Investigator interface · interventions-v2.0
+# Investigator interface · interventions-v2.1
 
 A candidate reads one UTF-8 JSON object per line from standard input. It
 writes one object per line to standard output and flushes each response.
@@ -10,11 +10,12 @@ bytes. One 900-second wall-time budget covers the entire 936-episode replay.
 ## Example exchange
 
 The following example illustrates the message shapes. The opaque identifier
-is new on each deck. No issue number, command, package log, gold answer or
+is new on each randomized deck. The paired 2.1 study reuses the 2.0 decks.
+No issue number, command, package log, gold answer or
 internal workload name is passed.
 
 ```json
-{"type":"start","id":"0199c2ee36244bd4b0d07a2429c93c48","suite":"interventions-v2.0","component":"numpy","ecosystem":"python","versions":["1.26.4","2.0.0"],"library_slot":"y","budget":9,"trials":5,"actions":["000","001","010","011","100","101","110","111","agreement"]}
+{"type":"start","id":"0199c2ee36244bd4b0d07a2429c93c48","suite":"interventions-v2.1","component":"numpy","ecosystem":"python","versions":["1.26.4","2.0.0"],"library_slot":"y","budget":9,"trials":5,"actions":["000","001","010","011","100","101","110","111","agreement"]}
 ```
 
 The response contains the same ID, the current decision, an optional

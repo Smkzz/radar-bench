@@ -23,7 +23,8 @@ function compatible(family, legacy) {
       return (legacy ? cli.quiet : cli.opts().quiet) === true;
     }
     case 'J03': {
-      const html = lib.parse('# North');
+      // 7.0.5 defaults to no ID. Only the legacy client requests the removed option.
+      const html = legacy ? lib.parse('# North', {headerIds: true}) : lib.parse('# North');
       if (!html.includes('>North</h1>')) throw Error('unexpected heading');
       return !legacy || html.includes('id="north"');
     }
