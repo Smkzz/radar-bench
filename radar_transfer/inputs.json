@@ -128,7 +128,10 @@
     "SQLAlchemy-2.0.23-cp310-cp310-manylinux_2_17_x86_64.manylinux2014_x86_64.whl": {
       "project": "sqlalchemy",
       "published": "2023-11-02T15:53:03.539586Z",
-      "requires_dist": [],
+      "requires_dist": [
+        "typing-extensions>=4.2.0",
+        "greenlet!=0.4.17; platform_machine == \"aarch64\" or (platform_machine == \"ppc64le\" or (platform_machine == \"x86_64\" or (platform_machine == \"amd64\" or (platform_machine == \"AMD64\" or (platform_machine == \"win32\" or platform_machine == \"WIN32\")))))"
+      ],
       "sha256": "c14eba45983d2f48f7546bb32b47937ee2cafae353646295f0e99f35b14286ab",
       "size": 3044388,
       "url": "https://files.pythonhosted.org/packages/aa/1c/0b66318368b1c9ef51c5c8560530b8ef842164e10eea08cacb06739388e0/SQLAlchemy-2.0.23-cp310-cp310-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
