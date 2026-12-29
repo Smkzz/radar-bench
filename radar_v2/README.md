@@ -66,7 +66,8 @@ python -m scripts.replication.design_bounds
 These commands need the Python standard library. The design enumerator
 uses ideal tables without reading study outcomes. See the [limits of
 four-cell comparisons](../docs/INTERVENTION_SENSITIVITY.md) and [single-trigger
-evidence bound](../docs/SINGLE_TRIGGER.md).
+evidence bound](../docs/SINGLE_TRIGGER.md). The [rollback check](../docs/ROLLBACK_CHECK.md)
+separates restoring one operation from attributing a unique trigger.
 
 ## Acquire fresh measurements
 
@@ -131,6 +132,7 @@ python -m scripts.replication.extras "$WORK/main" "$WORK/extra" --execute
 python -m scripts.replication.certify "$WORK/main" "$WORK/extra" --execute
 python -m scripts.replication.model_grid "$WORK/main" "$WORK/paired" "$WORK/grid" --execute "$WORK/model"
 python -m scripts.replication.review "$WORK/main" "$WORK/paired" "$WORK/review.json" --write
+python -m scripts.replication.recovery "$WORK/main" "$WORK/paired" "$WORK/recovery.json" --write
 ```
 
 The optional wheel metadata check uses the `packaging` development dependency.

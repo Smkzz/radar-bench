@@ -88,3 +88,22 @@ def test_ablation_is_paired_and_no_evaluation_labels_are_injected():
         )
     with pytest.raises(Blocked):
         model_grid.program("unknown")
+
+
+def test_effective_reversions_are_distinct_from_single_claims():
+    from scripts.replication import recovery
+
+    joint = {s: int(s[0] == s[1] == "1") for s in design.CELLS}
+    r = recovery.classify(joint, joint)
+    assert r["confirmed"] == ["client", "dependency"] and not r["invariant"]
+    for bits in itertools.product((0, 1), repeat=8):
+        tab = dict(zip(design.CELLS, bits, strict=True))
+        answer = recovery.classify(tab, tab)
+        assert answer["reproduced"]
+        assert len(answer["queried"]) == (4 if bits[-1] else 1)
+        if answer["invariant"]:
+            assert len(answer["confirmed"]) == 1
+        if bits[-1]:
+            for neighbor in ("011", "101", "110"):
+                counter = {**tab, neighbor: 1 - tab[neighbor]}
+                assert not recovery.classify(tab, counter)["reproduced"]

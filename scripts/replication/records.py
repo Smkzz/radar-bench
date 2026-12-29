@@ -13,7 +13,14 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 from radar_v2 import analysis, acquire
 from radar_v2.files import canonical, digest, lock, read, require, sha, write
 from radar_transfer import analysis as transfer
-from scripts.replication import certify, extras, interventions, model_grid, review
+from scripts.replication import (
+    certify,
+    extras,
+    interventions,
+    model_grid,
+    review,
+    recovery,
+)
 
 PUBLIC = Path(__file__).resolve().parents[2] / "evidence/interventions-v2.0"
 ARCHIVE = "records.zip"
@@ -103,6 +110,11 @@ def audit_files(root):
         canonical(review.analyze(main, paired))
         == canonical(read(root / "review.json")),
         "independent review",
+    )
+    require(
+        canonical(recovery.result(main, paired))
+        == canonical(read(root / "recovery.json")),
+        "recovery totals",
     )
     base = read(main / "report.json")
     exits = Counter()
