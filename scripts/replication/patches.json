@@ -1,0 +1,56 @@
+{
+  "pandas-1.4.2-cp310-cp310-manylinux_2_17_x86_64.manylinux2014_x86_64.whl": {
+    "project": "pandas",
+    "published": "2022-04-02T10:33:12.434166Z",
+    "registry": "pypi",
+    "sha256": "5b79af3a69e5175c6fa7b4e046b21a646c8b74e92c6581a9d825687d92071b51",
+    "size": 11707315,
+    "url": "https://files.pythonhosted.org/packages/ab/80/c3def79fb1c8a4c5a91d1efa5f611e81529bbab947ac1e9fcd736fd4dcc3/pandas-1.4.2-cp310-cp310-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+    "version": "1.4.2"
+  },
+  "pandas-1.4.3-cp310-cp310-manylinux_2_17_x86_64.manylinux2014_x86_64.whl": {
+    "project": "pandas",
+    "published": "2022-06-23T13:30:31.784881Z",
+    "registry": "pypi",
+    "sha256": "6f803320c9da732cc79210d7e8cc5c8019aad512589c910c66529eb1b1818230",
+    "size": 11593339,
+    "url": "https://files.pythonhosted.org/packages/ea/e4/a1cbaca4069fdd92c930bb1c5eebd9ea9c55717a9bf60bd41708c8a33f5a/pandas-1.4.3-cp310-cp310-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+    "version": "1.4.3"
+  },
+  "pandas-1.4.4-cp310-cp310-manylinux_2_17_x86_64.manylinux2014_x86_64.whl": {
+    "project": "pandas",
+    "published": "2022-08-31T12:19:12.350101Z",
+    "registry": "pypi",
+    "sha256": "d0022fe6a313df1c4869b5edc012d734c6519a6fffa3cf70930f32e6a1078e49",
+    "size": 11598917,
+    "url": "https://files.pythonhosted.org/packages/48/0c/a1a3a8b3e3b70c5387dea1cafbc94f7ca7d0d6aa1895babcc2be738cfab9/pandas-1.4.4-cp310-cp310-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+    "version": "1.4.4"
+  },
+  "pandas-2.1.2-cp310-cp310-manylinux_2_17_x86_64.manylinux2014_x86_64.whl": {
+    "project": "pandas",
+    "published": "2023-10-26T19:23:07.535249Z",
+    "registry": "pypi",
+    "sha256": "eff794eeb7883c5aefb1ed572e7ff533ae779f6c6277849eab9e77986e352688",
+    "size": 12261875,
+    "url": "https://files.pythonhosted.org/packages/02/52/815f643ed3afb3365354548b3c8b557dbf926a65c40ad5b6d9e455147c7e/pandas-2.1.2-cp310-cp310-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+    "version": "2.1.2"
+  },
+  "pandas-2.1.3-cp310-cp310-manylinux_2_17_x86_64.manylinux2014_x86_64.whl": {
+    "project": "pandas",
+    "published": "2023-11-10T19:14:21.703031Z",
+    "registry": "pypi",
+    "sha256": "59dfe0e65a2f3988e940224e2a70932edc964df79f3356e5f2997c7d63e758b4",
+    "size": 12263333,
+    "url": "https://files.pythonhosted.org/packages/1b/fa/4e5d054549faf1524230ffcd57ca98bb7350a4ed62ef722daabde4cb7632/pandas-2.1.3-cp310-cp310-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+    "version": "2.1.3"
+  },
+  "pandas-2.1.4-cp310-cp310-manylinux_2_17_x86_64.manylinux2014_x86_64.whl": {
+    "project": "pandas",
+    "published": "2023-12-08T15:37:14.928539Z",
+    "registry": "pypi",
+    "sha256": "00028e6737c594feac3c2df15636d73ace46b8314d236100b57ed7e4b9ebe8d9",
+    "size": 12265858,
+    "url": "https://files.pythonhosted.org/packages/b1/67/aca1f6e215d957d24d0a290321f368503305480268f9617bf625243e9dea/pandas-2.1.4-cp310-cp310-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+    "version": "2.1.4"
+  }
+}

@@ -101,3 +101,51 @@ def test_unexpected_release_exit_blocks_reporting():
     doc["rows"][0][2] = 42
     with pytest.raises(Blocked):
         f.validate(cfg, doc)
+
+
+def test_maintenance_sequence_keeps_every_version_and_binds_prior_bytes(tmp_path):
+    from radar_v2 import files
+    from scripts.replication import patches
+
+    prior, extension = tmp_path / "prior", tmp_path / "maintenance"
+    for key in f.CASES:
+        for seed in f.SEEDS:
+            _, record = fake(key, seed)
+            files.write(prior / f"{key}-{seed}.json", record)
+            if key not in patches.SERIES:
+                continue
+            spec = patches.plan(key, seed)
+            record.update(f.provenance(spec))
+            record["rows"] = [
+                [
+                    i,
+                    j,
+                    0 if i != 2 else 42,
+                    (
+                        dict(
+                            first_preserved=True,
+                            literal_none=i != 2,
+                            missing=True,
+                            dtype="Int64" if i == 2 else "object",
+                            second_type="NAType" if i == 2 else "NoneType",
+                        )
+                        if key == "A03"
+                        else {}
+                    ),
+                    "a" * 64,
+                ]
+                for i, j in f.schedule(seed, key, 4)
+            ]
+            files.write(extension / f"{key}-{seed}.json", record)
+    files.write(prior / "summary.json", f.recount(prior))
+    files.write(extension / "summary.json", patches.recount(prior, extension))
+    result = patches.verify(prior, extension)
+    assert result["A01"]["passing"] == ["2.1.0", "2.1.1", "2.1.2", "2.1.4"]
+    # A pass, reappearance and later pass remain individually visible.
+    assert result["A03"]["passing"] == ["1.4.0", "1.4.1", "1.4.2", "1.4.4"]
+    receipt = extension / f"A01-{f.SEEDS[0]}.json"
+    doc = files.read(receipt)
+    doc["fixture_sha256"] = "d" * 64
+    receipt.write_bytes(files.canonical(doc))
+    with pytest.raises(Blocked, match="different fixture"):
+        patches.verify(prior, extension)
