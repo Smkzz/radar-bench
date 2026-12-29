@@ -337,3 +337,53 @@ def test_partial_or_mismatched_runtime_config_is_rejected(tmp_path):
         damaged["HostConfig"][k] = bad
         with pytest.raises(Blocked):
             engine.verify_config(damaged, mounts, image_id, memory=768, cores=1)
+
+
+def test_independent_metadata_and_route_guesses(monkeypatch):
+    from scripts.replication import review
+
+    inventory = lock()
+    keys = [
+        key for key, v in inventory["families"].items() if v["panel"] == "compatibility"
+    ]
+    data = artificial(keys)
+    monkeypatch.setattr(analysis, "PERMUTATIONS", 7)
+    rows = design.deck(data)
+    assert analysis.metadata_audit(rows, data, keys, 271828) == review.metadata(
+        rows, keys, inventory, 271828, 7
+    )
+    row = ["1" * 32, "P01", "w00", False, "first"]
+    correct = [["x", "desk1", None]]
+    columns = [0] * 4 + [5] * 4
+    guess = review.routing(row, [correct, ""], columns)
+    assert guess["right"] and guess["right_without_full_support"]
+    assert guess["assigned_without_visible_card"] and not guess["right_and_supported"]
+    measurements = [["unknown", None, q] for q in design.QUERIES]
+    proved = review.routing(row, [measurements + correct, ""], columns)
+    assert proved["right_and_supported"] and not proved["right_without_full_support"]
+    incorrect = review.routing(row, [measurements + correct, ""], [0] * 8)
+    assert not incorrect["right_and_supported"]
+
+
+def test_independent_reason_for_every_control():
+    for key in ("P01", "J01", "A05"):
+        for w in design.CORE + design.STRESS:
+            for cell in design.CELLS:
+                c, d, e = map(int, cell)
+                token = worker.draw(271828, key, w, cell, 1)
+                code = recount.predicted_exit(key, w, cell, token)
+                if w == "w08":
+                    assert code in (0, 45)
+                    continue
+                params = worker.deployment(w, c, e)
+                expected = 0
+                if params["call"] == "legacy" and d:
+                    expected = -11 if key == "A05" else 42
+                elif (
+                    params["calculation"] == "truncate"
+                    and float(params["amount"]) == 1.15
+                ):
+                    expected = 43
+                elif params["needs_resource"] and e:
+                    expected = 44
+                assert code == expected

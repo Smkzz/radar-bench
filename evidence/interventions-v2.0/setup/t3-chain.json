@@ -1,0 +1,36 @@
+{
+  "image": "mirror.gcr.io/library/python@sha256:63669fd2563fa90b0442fa7b568e66e3667755636cda086d7bcaaa895f66fe39",
+  "image_id": "sha256:a28dc131a2de35d6475377050de1b5a71d0ee3118d7fdf3ce65be660d9feb6cf",
+  "observed": {
+    "direct_ignore": [],
+    "direct_strict": [
+      {
+        "direct_cause": true,
+        "kind": "SystemError",
+        "message": "<built-in function soft_unicode> returned a result with an exception set"
+      },
+      {
+        "direct_cause": false,
+        "kind": "DeprecationWarning",
+        "message": "'soft_unicode' has been renamed to 'soft_str'. The old name will be removed in MarkupSafe 2.1."
+      }
+    ],
+    "jinja_ignore": [],
+    "jinja_strict": [
+      {
+        "direct_cause": true,
+        "kind": "SystemError",
+        "message": "<built-in function soft_unicode> returned a result with an exception set"
+      },
+      {
+        "direct_cause": false,
+        "kind": "DeprecationWarning",
+        "message": "'soft_unicode' has been renamed to 'soft_str'. The old name will be removed in MarkupSafe 2.1."
+      }
+    ]
+  },
+  "wheels": [
+    "Jinja2-2.11.2-py2.py3-none-any.whl",
+    "MarkupSafe-2.0.1-cp310-cp310-manylinux_2_5_x86_64.manylinux1_x86_64.manylinux_2_12_x86_64.manylinux2010_x86_64.whl"
+  ]
+}
