@@ -25,6 +25,7 @@ the evidence.
 | [Maintenance-series extension](https://github.com/Smkzz/radar-bench/blob/0f7a8bffe363b08c5915e30a40f536be8a65d2af/docs/PATCH_SEQUENCE.md) | The first neighboring run found persistent symptoms for A01 and A03. Specified the remaining patches in both series after seeing that result. |
 | [Maintenance results](https://github.com/Smkzz/radar-bench/blob/de1ee7a1a7ff40a126ecb28659d21fe9020c1372/docs/HISTORICAL_RESULTS.md) | Identified the first passing patch in both series, then checked the release notes against the historical evidence cutoffs. |
 | [Blocked intervention study and 2.1 amendment](https://github.com/Smkzz/radar-bench/blob/62b1c931e7f179496e1443f95247d50ea3fa0185/docs/MARKED_AMENDMENT.md) | After both sets of 2.0 observations, the integrity check identified a shared client assumption. The plan to preserve both presentation decks and change one call was published before generating the 2.0 report or collecting 2.1 trials. |
+| [Version 2.1 freeze](https://github.com/Smkzz/radar-bench/tree/abfff6d7cd9634f9be844e5040bdc33be36d47f7/radar_v2) | The legacy client requests the removed heading-ID feature explicitly. The eight-cell relations, scoring, training code and source package bytes are unchanged. J03 was acquired first under both seeds. |
 
 These commits belong to the development history of [the intervention study](https://github.com/Smkzz/radar-bench/pull/26).
 The primary thresholds were fixed in the prospective 2.0 plan. The 2.1

@@ -8,7 +8,7 @@ from pathlib import Path
 
 from radar_v2 import files
 
-PUBLIC = Path(__file__).resolve().parents[2] / "evidence/interventions-v2.0"
+PUBLIC = Path(__file__).resolve().parents[2] / "evidence/interventions-v2.1"
 PAIRS = {
     "T1": ("Starlette", "HTTPX", "GET", "allow_redirects"),
     "T2": ("Flask", "Werkzeug", "url_for", "before_first_request"),

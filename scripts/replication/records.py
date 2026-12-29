@@ -1,4 +1,4 @@
-"""Pack or verify the public Radar Bench 2.0 evidence with standard Python."""
+"""Pack or verify the public Radar Bench 2.1 evidence with standard Python."""
 
 from __future__ import annotations
 
@@ -27,18 +27,21 @@ from scripts.replication import (
     recovery,
 )
 
-PUBLIC = Path(__file__).resolve().parents[2] / "evidence/interventions-v2.0"
+PUBLIC = Path(__file__).resolve().parents[2] / "evidence/interventions-v2.1"
 ARCHIVE = "records.zip"
 INDEX = "records.json"
 
 
-def audit_repetitions(path):
+def audit_repetitions(path, *, original=False):
     """Compare exit codes including the original lower-assurance engineering runs."""
     details = {}
-    for first, later, fields, keys, seeds in [
+    comparisons = [
         ("preliminary", "main", 5, sorted(lock()["families"]), acquire.SEEDS),
         ("transfer-setup", "paired", 7, ["T1", "T2", "T3", "T4"], acquire.SEEDS[:1]),
-    ]:
+    ]
+    for first, later, fields, keys, seeds in comparisons:
+        if (first == "preliminary") != original:
+            continue
         detail = {}
         for seed in seeds:
             original = path / first / f"run-{seed}"
@@ -90,6 +93,8 @@ def audit_repetitions(path):
 
 
 def audit_files(root):
+    from scripts.replication import previous
+
     main = root / "main"
     paired = root / "paired"
     extra = root / "extra"
@@ -133,6 +138,7 @@ def audit_files(root):
     return dict(
         suite=base["suite"],
         main=status,
+        paired_correction=previous.verify(main),
         paired=paired_status,
         annual=calendar_status,
         release_checks=dict(
@@ -168,6 +174,13 @@ def pack(source, public):
     """Preserve native JSON and gzip files byte-for-byte, with a portable container."""
     require(source.is_dir(), "the evidence root must exist")
     report = audit_files(source)
+    require(not (public / INDEX).exists(), "preserve existing index")
+    public.mkdir(exist_ok=True, parents=True)
+    summaries = tables.compare(source, public, write=True)
+    return save(source, public, report, summaries)
+
+
+def save(source, public, report, summaries):
     files = {}
     for path in sorted(source.rglob("*")):
         if path.is_dir():
@@ -183,7 +196,6 @@ def pack(source, public):
     require(
         sum(v["size"] for v in files.values()) <= 100_000_000, "record archive size"
     )
-    summaries = tables.compare(source, public, write=True)
     with ZipFile(public / ARCHIVE, "x") as archive:
         for name in files:
             meta = ZipInfo(name, date_time=(2026, 12, 29, 0, 0, 0))

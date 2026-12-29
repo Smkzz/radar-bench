@@ -5,6 +5,11 @@ All 13 families ran twice. Comparing the trials with the specified tables
 exposed a fixture error in one family. We retain every family and every
 threshold. There is no valid performance conclusion from the 2.0 study.
 
+The [original report and observations](../evidence/interventions-v2.0/README.md)
+are archived. The full rule matched 456/480 primary presentations on each
+acquisition. This passed the numeric accuracy gate. The fixture integrity
+check failed both times and the independent trial counter rejected J03.
+
 ## What went wrong
 
 The [original plan](https://github.com/Smkzz/radar-bench/blob/8a3ed9be9c0a0b5dae698335f1e11010a1ce2891/radar_v2/PROTOCOL.md)
