@@ -7,6 +7,25 @@ The legacy suites have important limitations in the evidence supplied and
 the attribution paths available. See the [research correction](docs/CORRECTION.md)
 before interpreting the historical results.
 
+## Research suite · interventions-v2.0
+
+| Field | Definition |
+|---|---|
+| Distribution | [Source checkout](radar_v2/README.md) with its own CLI, data, procedure and identifiers |
+| Unit | One 2 × 2 × 2 table of observed failure responses per workload and library. Five fresh processes per cell |
+| Primary sample | Eight purposefully selected release boundaries, split evenly between Python and JavaScript. Ten designed workloads and two challenges each |
+| Secondary evidence | Five previously exposed incidents, a compact classifier and a separate [paired-release study](radar_transfer/PROTOCOL.md) |
+| Target | Observed response patterns, selective naming of a component and routing under an explicit fictional agreement |
+| Evidence | One vector of five binary observations per requested cell. A separate agreement query can return no assignment |
+| Replication | Two acquisition orders and intermittent draw schedules. Paired slot swaps and card variants never count as additional incidents |
+| Scope | Controlled discrimination and finite remeasurement. No repair correctness, human ownership, deployability or population estimate |
+
+Read the [prospective protocol](radar_v2/PROTOCOL.md), [runtime amendment](docs/INTERVENTION_RUNTIME.md)
+and [additional design checks](docs/INTERVENTION_SENSITIVITY.md). The reference
+investigators receive the relation vocabulary in advance. The full design is
+a positive control. A high score can arise from recognizing a small fixed
+set of signatures. See [the stopping bound](docs/SINGLE_TRIGGER.md).
+
 ## Current package suite
 
 The current package suite is `decisive-v1.2`: five historical executable cases

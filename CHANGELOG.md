@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- Add [Radar Bench 2.0](radar_v2/README.md) as a source-only intervention
+  study. Separate the real release contrast from the constructed client,
+  configuration, agreement and challenge design. Keep all package identifiers
+  and original results intact.
+- Add a [paired-release transfer check](radar_transfer/PROTOCOL.md) using
+  two real released packages, an explicit warning policy and repeated
+  acquisitions. Preserve the [blocked warning diagnostic](docs/TRANSFER_AMENDMENT.md).
+
 - Publish the [research correction](docs/CORRECTION.md) for both legacy suites.
   Withdraw the claim of validated causal safety. Preserve the negative product
   conclusion, original labels and archived receipts.

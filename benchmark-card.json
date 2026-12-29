@@ -32,5 +32,23 @@
   "public_gold": true,
   "hidden_tests": false,
   "correction": "docs/CORRECTION.md",
-  "baseline_suite": "decisive-v1.1"
+  "baseline_suite": "decisive-v1.1",
+  "research_suite": {
+    "id": "interventions-v2.0",
+    "distribution": "source-checkout",
+    "entrypoint": "python -m radar_v2",
+    "protocol": "radar_v2/PROTOCOL.md",
+    "primary_release_families": 8,
+    "historical_families": 5,
+    "core_workloads_per_family": 10,
+    "challenges_per_family": 2,
+    "switches": 3,
+    "repeats_per_cell": 5,
+    "acquisitions": 2,
+    "presentations_per_workload": 6,
+    "shared_templates": true,
+    "observations": "offline-replay",
+    "transfer_study": "paired-releases-v2.0",
+    "transfer_protocol": "radar_transfer/PROTOCOL.md"
+  }
 }

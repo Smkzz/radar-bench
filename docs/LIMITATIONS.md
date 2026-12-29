@@ -1,5 +1,27 @@
 # Limitations
 
+## Intervention study
+
+The [2.0 research suite](../radar_v2/README.md) varies a client, a dependency
+and a configuration. Its core workload definitions are repeated deliberately.
+The eight libraries do not provide eight independent tests of the taxonomy.
+Repeated trials test execution stability. Slot swaps and agreements test
+presentation invariance. Neither increases the number of mechanisms.
+
+A sole trigger must change pass to fail in every tested stratum. A real bug
+can still matter if it manifests under only one configuration. A release
+boundary can be real even if the change was intentional. The test makes no
+claim about the correct patch or human responsibility.
+
+The [transfer exercise](../radar_transfer/PROTOCOL.md) uses actual consumer
+packages. Its version pairs overlap. The warning policy is an intervention
+and can itself turn a successful call into an error. Four selected Python
+families cannot establish transport to a new ecosystem. Tests of packet
+lengths or naive Bayes performance cannot rule out every shortcut available
+to a future investigator with access to the public source and answers.
+
+## Packaged decisive suites
+
 Radar Bench is deliberately narrow. Its evidence should not be generalized
 beyond the tested boundary.
 

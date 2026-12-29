@@ -13,43 +13,56 @@
 > also covers the v1.2 request-counting bug. Use this checkout for the fixes.
 > Historical release downloads remain unchanged.
 
-**An executable benchmark for reproducible software failure attribution.**
-Radar Bench tests whether an investigator can distinguish a failure caused by a
-proposed change from a dependency, packaging, platform, resolver,
-nondeterministic, or external-resource failure. A failed run is evidence to
-investigate, not proof that the proposed change caused it.
+A deployment changed the client, a dependency and the operating context.
+The old system passes and the new one fails. Which change can you isolate,
+and what evidence would justify routing the incident?
 
-For researchers evaluating investigation methods and engineers testing failure
-triage, Radar provides a small, inspectable benchmark with explicit execution
-and evidence boundaries. It is **not an attribution agent or an automatic fix
-service**. The original autonomous-attribution product failed validation; this
-repository preserves that negative result rather than presenting it as success.
+## Radar Bench 2.0 · research suite
 
-## What you get / what you don't get
+The [intervention study](radar_v2/README.md) runs each combination of
+three switches. Investigators choose which observations to request.
+An answer can identify a failure pattern without naming a sole component.
+A separate service agreement controls routing to a fictional desk.
 
-| What you get | What you don't get |
-| --- | --- |
-| 25 executable cases, strict result validation, and reproducibility receipts | A production-ready investigator, automatic fixes, or a hosted inference API |
-| Separate candidate-visible observations and evaluator-owned reference answers | Hidden tests or protection against someone memorizing the public answers |
-| Frozen baselines, explicit blockers, and an auditable negative research result | Broad accuracy claims, population estimates, or cross-ecosystem validation |
+| Question | Where to start |
+|---|---|
+| What did the study promise to test? | [Prospective protocol](radar_v2/PROTOCOL.md) and [operating details](radar_v2/IMPLEMENTATION.md) |
+| Could fewer experiments work? | [Fixed and adaptive designs](docs/INTERVENTION_SENSITIVITY.md) and [when to stop](docs/SINGLE_TRIGGER.md) |
+| Does it work on real package combinations? | [Paired-release protocol](radar_transfer/PROTOCOL.md) and [measurement amendment](docs/TRANSFER_AMENDMENT.md) |
+| How can I evaluate my own investigator? | [JSONL interface and example](radar_v2/INTERFACE.md) |
 
-The current suite, **`decisive-v1.2`**, is the benchmark's versioned evaluation
-protocol, not the Python package version. It contains five historical cases and
-20 constructed **safety twins**: controlled failure scenarios used to test
-whether an investigator wrongly blames the proposed change. The **candidate**
-is the investigator being evaluated; the **evaluator** owns scoring and **gold**
-(the reference answers). See [BENCHMARK.md](BENCHMARK.md) for the protocol and
-[the limitations](docs/LIMITATIONS.md) before interpreting a score.
+Use Python 3.11–3.13 from the repository root. The following commands need
+the standard library. See the [reproduction guide](radar_v2/README.md) for
+fresh measurements and model training.
 
-## Versions and compatibility
+```bash
+python -m radar_v2 describe
+python -m scripts.replication.design_bounds
+```
 
-**Package release: 1.1.1. Current suite: decisive-v1.2.** These versions identify
-different artifacts and intentionally do not have to match.
+The eight primary release transitions are real. The surrounding workloads,
+contexts, agreements and intended patterns are constructed. Five historical
+incidents are reported separately. An additional study switches both the
+client package and its dependency across real releases. None of these panels
+is a random sample of production incidents. The design and gold are public.
+There are no hidden tests.
+
+## Legacy package and decisive suites
+
+The installable CLI covers five historical cases and twenty constructed
+safety scenarios. It preserves the original product's negative result.
+Read the [benchmark card](BENCHMARK.md) and [limitations](docs/LIMITATIONS.md)
+alongside any scores. The earlier label semantics and metrics differ across
+suites. An investigator that always abstains can avoid every false accusation.
+
+**Package release: 1.1.1. Current suite: decisive-v1.2.** These identifiers
+describe the distributed Python package. The 2.0 research suite runs from
+source as a separate module.
 
 | Identifier | Current value | Meaning |
 | --- | --- | --- |
 | Python package and release tag | `1.1.1` / `v1.1.1` | Installable CLI, packaging, and release engineering; matches `pyproject.toml`, `radar-bench --version`, and `CITATION.cff` |
-| Current benchmark suite | `decisive-v1.2` | Candidate/evaluator separation and the external `1.2-jsonl` protocol |
+| Current package suite | `decisive-v1.2` | Candidate/evaluator separation and the external `1.2-jsonl` protocol |
 | Current suite contract | `1.1.0` | Immutable corpus contract; also the v1.2 result's `release_version`, not the installed package version |
 | Historical reference suite | `decisive-v1.1` | Preserved regression contract, cases, baselines, and original negative conclusion |
 
