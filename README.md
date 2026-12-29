@@ -19,6 +19,10 @@ and what evidence would justify routing the incident?
 
 ## Radar Bench 2.0 · research suite
 
+**The first intervention study is blocked.** Both acquisitions exposed
+a mistaken assumption about a default option. See the [failure record and
+2.1 correction plan](docs/MARKED_AMENDMENT.md).
+
 The [intervention study](radar_v2/README.md) runs each combination of
 three switches. Investigators choose which observations to request.
 An answer can identify a failure pattern without naming a sole component.
