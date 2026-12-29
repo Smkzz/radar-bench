@@ -50,3 +50,22 @@ def test_public_state_scanner_rejects_obsolete_current_wording(tmp_path: Path) -
         "The repository remains private until publication.\n", encoding="utf-8"
     )
     assert scan_public_state(tmp_path)["status"] == "FAIL"
+
+
+def test_research_links_include_heading_fragments(tmp_path):
+    study = tmp_path / "radar_v2"
+    study.mkdir()
+    (tmp_path / "README.md").write_text(
+        "# Radar Bench\n\n## Reproduce, then verify\n\n## Reproduce, then verify\n"
+    )
+    doc = study / "README.md"
+    doc.write_text(
+        "# Examples\n[Root](../README.md#reproduce-then-verify-1)\n[Local](#examples)\n"
+    )
+    assert check_links(tmp_path)["status"] == "PASS"
+    doc.write_text("[Old heading](../README.md#old-name)\n[Old evidence](absent.md)\n")
+    findings = check_links(tmp_path)["findings"]
+    assert {v["reason"] for v in findings} == {
+        "heading does not exist",
+        "target does not exist",
+    }

@@ -1,5 +1,10 @@
 # Reproducibility contract
 
+For the source-only 2.0 suite, start with the [intervention study](../radar_v2/README.md),
+[annual comparisons](../radar_calendar/README.md) or [paired-release results](PAIRED_RESULTS.md).
+
+## Legacy distribution
+
 > The release instructions below reproduce the historical distribution.
 > For corrected scoring and runtime behavior, follow the
 > [source replication instructions](CORRECTION.md#reproduction).

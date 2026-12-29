@@ -1,5 +1,10 @@
 # Quickstart
 
+For the source-only 2.0 suite, start with the [intervention study](../radar_v2/README.md),
+[annual comparisons](../radar_calendar/README.md) or [paired-release results](PAIRED_RESULTS.md).
+
+## Legacy distribution
+
 > The release instructions below reproduce the historical distribution.
 > For corrected scoring and runtime behavior, follow the
 > [source replication instructions](CORRECTION.md#reproduction).
@@ -15,7 +20,7 @@ Package **1.1.1** and suite **decisive-v1.2** are separate version namespaces.
 The former versions the installed distribution; the latter identifies the
 benchmark and its `1.2-jsonl` candidate protocol. The v1.2 result's
 `release_version: 1.1.0` identifies the immutable suite contract. See
-[versions and compatibility](../README.md#versions-and-compatibility).
+[versions and compatibility](../README.md#legacy-package-and-decisive-suites).
 
 ## 1. Prepare the matching source checkout and release assets
 
