@@ -49,7 +49,9 @@ def install(files, destination):
             "--no-index",
             "--disable-pip-version-check",
             "--no-cache-dir",
-            "--no-compile",
+            # Compile standard Python bytecode once. Each probe still uses -B
+            # and a fresh process. Installation caches no trial results.
+            "--compile",
             "--no-deps",
             "--target",
             str(destination),

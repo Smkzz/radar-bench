@@ -5,7 +5,7 @@ from __future__ import annotations
 import copy
 import pytest
 
-from radar_v2 import acquire, analysis, design, fit, policy, replay, worker
+from radar_v2 import acquire, analysis, design, engine, fit, policy, replay, worker
 from radar_v2.files import Blocked, decode, digest, lock, sha, HERE, write
 from scripts.replication import interventions as recount
 
@@ -34,9 +34,11 @@ def mock_policy(key, rows, mat, seed=271828):
         network="none",
         cleanup="verified",
         observations=digest(mat),
+        limits=engine.limits(768, 1, 900),
         deck=digest(rows),
         policy=key,
         image=lock()["runner_image"],
+        image_id=engine.IMAGE_IDS[lock()["runner_image"]],
         command=["python", "-I", "-B", "-u", "/agent/policy.py", key],
         policy_source=sha(HERE / "policy.py"),
         histories=[replay.simulation(key, r, visible, mat, shuffle) for r in rows],
@@ -189,7 +191,15 @@ def test_identity_and_receipt_drift(tmp_path):
     path = tmp_path / "doc.json.gz"
     replay.pack(path, doc)
     assert replay.unpack(path) == doc
-    for field in ("observations", "cleanup", "deck", "command", "histories"):
+    for field in (
+        "observations",
+        "limits",
+        "image_id",
+        "cleanup",
+        "deck",
+        "command",
+        "histories",
+    ):
         wrong = copy.deepcopy(doc)
         if field == "histories":
             wrong[field][0][0][0][0] = "either"
@@ -223,10 +233,11 @@ def test_trial_mutations(problem):
         seed=seed,
         network="none",
         isolation_verified=True,
+        limits=engine.limits(3072, 1, 3600),
         cleanup="verified",
         status="COMPLETED",
         image=data["families"][key]["image"],
-        image_id="sha256:" + "a" * 64,
+        image_id=engine.IMAGE_IDS[data["families"][key]["image"]],
         inputs=digest(acquire.descriptor(data, key, seed)),
         runtime=acquire.runtime_digest(),
         duration_s=1,
@@ -282,3 +293,47 @@ def test_statistics_gates_and_held_out_classes(monkeypatch):
         assert positives == {(0, 0, 0, 0, 5, 5, 5, 5), (0, 0, 5, 5, 0, 0, 5, 5)}
         for w in ("w05", "w06", "w10", "w11"):
             assert design.GOLD[w][1] not in fit.TEMPLATES
+
+
+def test_every_reference_image_has_a_separate_pinned_config():
+    data = lock()
+    refs = {item["image"] for item in data["families"].values()}
+    refs.add(data["runner_image"])
+    assert refs == set(engine.IMAGE_IDS)
+    for image in refs:
+        engine.check_identity(image, engine.IMAGE_IDS[image])
+        with pytest.raises(Blocked):
+            engine.check_identity(image, "sha256:" + "0" * 64)
+
+
+def test_partial_or_mismatched_runtime_config_is_rejected(tmp_path):
+    image_id = "sha256:" + "a" * 64
+    mounts = {"/tools": tmp_path}
+    policy = {
+        "Config": {"User": "65532:65532"},
+        "Image": image_id,
+        "HostConfig": {
+            "NetworkMode": "none",
+            "PidsLimit": 96,
+            "ReadonlyRootfs": True,
+            "Privileged": False,
+            "NanoCpus": 10**9,
+            "CapDrop": ["ALL"],
+            "Memory": 768 * 1024**2,
+            "SecurityOpt": ["no-new-privileges"],
+        },
+        "Mounts": [
+            {
+                "Destination": "/tools",
+                "Source": str(tmp_path.resolve()),
+                "Type": "bind",
+                "RW": False,
+            }
+        ],
+    }
+    engine.verify_config(policy, mounts, image_id, memory=768, cores=1)
+    for k, bad in (("PidsLimit", 0), ("Memory", 0), ("NanoCpus", 0)):
+        damaged = copy.deepcopy(policy)
+        damaged["HostConfig"][k] = bad
+        with pytest.raises(Blocked):
+            engine.verify_config(damaged, mounts, image_id, memory=768, cores=1)

@@ -5,13 +5,14 @@ from __future__ import annotations
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone
 from pathlib import Path
+from queue import SimpleQueue
 import re
 import shutil
 import subprocess
 import tempfile
 
 from . import SUITE
-from .engine import isolated, execute
+from .engine import isolated, execute, limits, check_identity
 from .files import (
     HERE,
     canonical,
@@ -75,6 +76,7 @@ def validate(receipt, data, key, seed):
             "evidence_digest",
             "created_utc",
             "network",
+            "limits",
             "cleanup",
             "isolation_verified",
         },
@@ -89,6 +91,7 @@ def validate(receipt, data, key, seed):
     require(
         receipt["network"] == "none"
         and receipt["isolation_verified"] is True
+        and canonical(receipt["limits"]) == canonical(limits(3072, 1, 3600))
         and receipt["cleanup"] == "verified",
         "missing isolation receipt",
     )
@@ -97,6 +100,9 @@ def validate(receipt, data, key, seed):
         and re.fullmatch("sha256:[0-9a-f]{64}", receipt["image_id"]),
         "wrong image",
     )
+    check_identity(receipt["image"], receipt["image_id"])
+    recorded = datetime.fromisoformat(receipt["created_utc"])
+    require(recorded.tzinfo == timezone.utc, "missing UTC acquisition time")
     require(
         receipt["inputs"] == digest(spec) and receipt["runtime"] == runtime_digest(),
         "input or runtime drift",
@@ -126,7 +132,7 @@ def validate(receipt, data, key, seed):
     return receipt
 
 
-def run(key, seed, data, cache):
+def run(key, seed, data, cache, slot=0):
     image = data["families"][key]["image"]
     spec = descriptor(data, key, seed)
     with tempfile.TemporaryDirectory(prefix="radar-v2-") as stage:
@@ -147,6 +153,7 @@ def run(key, seed, data, cache):
             image,
             ["python", "-I", "-B", "/runtime/worker.py"],
             {"/runtime": runtime, "/inputs": copies},
+            slot=slot,
         ) as (container, image_id):
             document = decode(execute(container, canonical(spec), timeout=3600))
     receipt = dict(
@@ -161,6 +168,7 @@ def run(key, seed, data, cache):
         inputs=digest(spec),
         evidence_digest=digest(document["rows"]),
         network="none",
+        limits=limits(3072, 1, 3600),
         cleanup="verified",
         isolation_verified=True,
         created_utc=datetime.now(timezone.utc).isoformat(),
@@ -187,9 +195,14 @@ def acquire(cache: Path, directory: Path, seed: int, workers: int = 2):
         else:
             todo.append(key)
 
+    slots = SimpleQueue()
+    for i in range(workers):
+        slots.put(i + workers * SEEDS.index(seed))
+
     def task(key):
+        slot = slots.get()
         try:
-            result = run(key, seed, data, cache)
+            result = run(key, seed, data, cache, slot)
         except (
             ValueError,
             TypeError,
@@ -209,6 +222,8 @@ def acquire(cache: Path, directory: Path, seed: int, workers: int = 2):
             )
             print(seed, key, "BLOCKED", flush=True)
             return False
+        finally:
+            slots.put(slot)
         write(target / f"{key}.json", result)
         print(seed, key, "completed", len(result["rows"]), "process runs", flush=True)
         return True

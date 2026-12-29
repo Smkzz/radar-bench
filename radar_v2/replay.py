@@ -26,7 +26,7 @@ from .design import (
     shuffle_control,
     matrix,
 )
-from .engine import isolated
+from .engine import isolated, limits, check_identity
 from .files import (
     HERE,
     Blocked,
@@ -182,7 +182,10 @@ def run_policy(key, rows, matrices, seed, *, external=None):
             require(key == "external", "external policy identity")
             image, command = external
             mounts = {}
-        with isolated(image, command, mounts, memory=768) as (name, image_id):
+        with isolated(image, command, mounts, memory=768, seconds=900) as (
+            name,
+            image_id,
+        ):
             with client(name) as step:
                 histories = [
                     interact(row, manifest, matrices, step, shuffle) for row in rows
@@ -196,6 +199,7 @@ def run_policy(key, rows, matrices, seed, *, external=None):
         observations=digest(matrices),
         deck=digest(rows),
         network="none",
+        limits=limits(768, 1, 900),
         cleanup="verified",
         policy_source=sha(HERE / "policy.py") if external is None else None,
         image=image,
@@ -219,7 +223,17 @@ def verify_policy(doc, key, rows, matrices, seed):
         "unbound replay",
     )
     require(
-        doc["network"] == "none" and doc["cleanup"] == "verified", "unverified replay"
+        doc["network"] == "none"
+        and doc["cleanup"] == "verified"
+        and canonical(doc["limits"]) == canonical(limits(768, 1, 900)),
+        "unverified replay",
+    )
+    check_identity(doc["image"], doc["image_id"])
+    require(
+        type(doc["command"]) is list
+        and doc["command"]
+        and all(type(arg) is str for arg in doc["command"]),
+        "missing process command",
     )
     require(len(doc["histories"]) == len(rows), "sparse replay")
     manifest = public_manifests()

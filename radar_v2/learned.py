@@ -14,7 +14,7 @@ from urllib.request import urlopen
 from . import SUITE, fit
 from .acquire import panel, SEEDS
 from .design import matrix, oriented, CELLS, WORKLOADS
-from .engine import isolated, execute
+from .engine import isolated, execute, limits, check_identity
 from .files import (
     HERE,
     canonical,
@@ -102,6 +102,7 @@ def analyze_model(receipt, panels, manifests):
         receipt["status"] == "COMPLETED"
         and receipt["cleanup"] == "verified"
         and receipt["network"] == "none"
+        and canonical(receipt["limits"]) == canonical(limits(4608, 2, 1200))
         and receipt["image"] == lock()["runner_image"],
         "model execution",
     )
@@ -109,6 +110,7 @@ def analyze_model(receipt, panels, manifests):
         [entry["seed"] for entry in receipt["seeds"]] == list(fit.SEEDS), "model seeds"
     )
     result = {}
+    check_identity(receipt["image"], receipt["image_id"])
     for entry in receipt["seeds"]:
         batches = list(fit.samples(entry["seed"]))
         require(
@@ -210,7 +212,12 @@ def learn(folder: Path, directory: Path, output: Path):
             "/fit": tmp / "fit",
         }
         with isolated(
-            image, ["python", "-I", "-B", "/fit/fit.py"], mounts, memory=4608, cores=2
+            image,
+            ["python", "-I", "-B", "/fit/fit.py"],
+            mounts,
+            memory=4608,
+            cores=2,
+            seconds=1200,
         ) as (n, image_id):
             receipt = decode(execute(n, canonical(features), timeout=1200))
     receipt.update(
@@ -225,6 +232,7 @@ def learn(folder: Path, directory: Path, output: Path):
         mapping=digest(rows),
         cleanup="verified",
         network="none",
+        limits=limits(4608, 2, 1200),
     )
     analyze_model(receipt, panels, lock()["families"])
     write(output, receipt)
