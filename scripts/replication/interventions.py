@@ -220,7 +220,9 @@ def validate_study(directory):
         for w in WORKLOADS
         for flip in (False, True)
     ]
-    random.Random("fixed-presentation-310").shuffle(order)
+    # This permutation must reproduce the published feature alignment exactly.
+    rng = random.Random("fixed-presentation-310")  # nosec B311 - deterministic study order
+    rng.shuffle(order)
     for run in read(directory / "model.json")["seeds"]:
         for estimator in ("trained", "untrained", "nearest"):
             summary = defaultdict(Counter)
