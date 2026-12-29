@@ -35,3 +35,17 @@ measurement. Retain every trial. If the reference differs, any installation
 fails, or repeated measurements disagree, withhold a stable comparison.
 Report the full table, including an unsuccessful alternative. This test
 does not estimate how well an investigator could have selected an option.
+
+## Replication
+
+Use the [calendar input and output directories](../radar_calendar/README.md).
+The [follow-up runner](../scripts/replication/interop.py) uses the original
+checker with three explicit option settings. It validates the options
+returned by each program, the TS2322 control and the diagnostic counts.
+Runs are grouped by compiler and acquisition. The 30 requests in a group
+are randomized across two library releases, three settings and five trials.
+
+```bash
+python -m scripts.replication.interop run "$WORK/inputs" "$WORK/npm" "$WORK/calendar" "$WORK/interop"
+python -m scripts.replication.interop verify "$WORK/calendar" "$WORK/interop"
+```
