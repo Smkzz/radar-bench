@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:">
+<title>Radar Bench 2.0 | Evidence explorer</title>
+<style>/*STYLE*/</style>
+</head>
+<body>
+<header>
+  <div class="brand"><div class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></div>Radar Bench <span>2.0</span></div>
+  <span class="edition">Research record &nbsp; / &nbsp; 29 Dec 2026</span>
+</header>
+<nav aria-label="Explore the study">
+  <button data-tab="trial">Investigation</button><button data-tab="comparison">Policy scores</button>
+  <button data-tab="packages">Paired releases</button><button data-tab="classifier">Model test</button>
+</nav>
+<div id="alert" role="status"></div>
+<main id="main">
+  <section id="trial">
+    <div class="kicker">01 &nbsp; / &nbsp; Recorded investigation</div>
+    <h1>Which change matters?</h1>
+    <p class="lead">Step through the decisions. Each cell reveals five fresh process outcomes recorded before the investigator started.</p>
+    <div class="filters">
+      <label>Library<select id="family"></select></label>
+      <label>Workload<select id="work"></select></label>
+      <label>Investigator<select id="method"></select></label>
+      <label>Acquisition<select id="seed"></select></label>
+      <label>Library slot<select id="flip"></select></label>
+      <label>Agreement<select id="note"></select></label>
+    </div>
+    <div class="facts" id="facts"></div>
+    <div class="investigation">
+      <div>
+        <div class="ribbon"><h2>Observed cells</h2><span id="budget"></span></div>
+        <p id="bitsHelp" class="hint">Each code reads X, Y, context. Zero is the earlier state. One is the changed state.</p>
+        <div id="matrix" class="matrices"></div>
+        <div class="legend"><span>○ Pass</span><span>● Fail</span><span>— Unseen</span></div>
+        <div class="line" id="card"></div>
+        <div id="notice"></div>
+      </div>
+      <div class="decision">
+        <div class="ribbon"><h2 id="stage">Current decision</h2><span id="progress"></span></div>
+        <div id="verdict" aria-live="polite"></div>
+        <div class="controls">
+          <button id="restart">Restart</button><button id="back">Back</button>
+          <button id="forward" class="dark">Next request</button><button id="end">Finish</button>
+        </div>
+        <label class="sr" for="seek">Select recorded step</label><input id="seek" type="range" min="0" max="9" value="0">
+        <div id="timeline"></div>
+        <details id="possible"><summary id="remaining"></summary><p id="possibilities"></p></details>
+      </div>
+    </div>
+    <div id="answer"></div>
+    <details><summary>What the investigator knows</summary>
+      <p>The version pair, which slot is the library, the action list and the trial count are visible. The investigator receives one vector of five pass or fail bits for each requested cell. It can ask for one fictional agreement. The viewer lets you choose the hidden workload and agreement in advance. The program itself sees neither on entry.</p>
+      <p>A change qualifies as a sole trigger only when switching it causes a failure under all four combinations of the other two switches. A conditional failure can still matter. A routing desk is a fictional assignment, with no inference about the people who maintain the software.</p>
+    </details>
+  </section>
+  <section id="comparison" hidden>
+    <div class="kicker">02 &nbsp; / &nbsp; Acquired outcomes</div>
+    <h1>What did each test buy?</h1>
+    <p class="lead">Read accuracy with cost and false claims. Each workload is presented six ways. Those repeated views share the same trial data.</p>
+    <div class="filters slim"><label>Panel<select id="cohort"></select></label><label>Acquisition<select id="scoreSeed"></select></label>
+      <label>Show scores as<select id="scale"></select></label></div>
+    <div id="compare"></div>
+  </section>
+  <section id="packages" hidden>
+    <div class="kicker">03 &nbsp; / &nbsp; Separate transfer study</div>
+    <h1>Two real release changes.</h1>
+    <p class="lead">An installed client and its dependency both change. The setting controls whether deprecation warnings become errors. Compare first-run decisions with the second acquisition.</p>
+    <div class="filters slim" id="pairfilters"><label>Package pair<select id="pair"></select></label><label>Operation and versions<select id="operation"></select></label>
+      <label>Library slot<select id="pairFlip"></select></label></div>
+    <div id="pairBody"></div>
+  </section>
+  <section id="classifier" hidden>
+    <div class="kicker">04 &nbsp; / &nbsp; Exhaustive model check</div>
+    <h1>Change one cell.</h1>
+    <p class="lead">Try any of the 256 stable response tables. The predictions below come from separately recorded model runs. Clicking a cell switches all five trials.</p>
+    <div class="filters slim"><label>Starting pattern<select id="pattern"></select></label>
+      <label>Transformer weights<select id="init"></select></label>
+      <label>Bit order<select id="axes"></select></label></div>
+    <div class="investigation">
+      <div><div class="ribbon"><h2>Response table</h2><code id="bits"></code></div>
+        <div id="modelCells" class="matrices"></div><div class="legend"><span>○ Pass</span><span>● Fail</span></div>
+        <p id="logic"></p>
+      </div>
+      <div class="decision" id="predict"></div>
+    </div>
+    <p class="note">The input is eight counts, each either zero or five here. Each model sees 960 synthetic training presentations. Only the three-way task is measured. This exercise cannot show language understanding or the ability to investigate an incident independently.</p>
+  </section>
+</main>
+<footer><span>Offline evidence explorer &nbsp; / &nbsp; <a href="https://github.com/Smkzz/radar-bench" target="_blank" rel="noreferrer">Repository ↗</a></span><span id="fingerprint"></span></footer>
+<noscript>Enable JavaScript locally to browse the embedded records. No network is needed.</noscript>
+<script id="data" type="application/json">/*RECORDS*/</script>
+<script>/*SCRIPT*/</script>
+</body></html>

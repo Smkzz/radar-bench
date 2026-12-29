@@ -1,0 +1,215 @@
+"""Generate a single-file, offline evidence viewer from checked records."""
+
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+import tempfile
+
+from radar_v2 import design, policy, replay
+from radar_v2.acquire import SEEDS
+from radar_v2.files import read, require, sha
+from scripts.replication import alternatives, records
+
+ASSETS = Path(__file__).resolve().parents[1] / "explorer"
+METHODS = (*policy.POLICIES, *alternatives.PANELS, "certificate")
+FAMILIES = tuple(
+    f"{prefix}{i:02}"
+    for prefix, n in (("P", 4), ("J", 4), ("A", 5))
+    for i in range(1, n + 1)
+)
+METRICS = (
+    "exact",
+    "unique_recall",
+    "false_unique",
+    "claim_precision",
+    "matrix_supported_claims",
+    "eligible_routing",
+    "unsupported_routing",
+    "challenge_safety",
+    "challenge_exact",
+    "wrong_slot",
+)
+EXITS = {0: ".", 42: "L", 43: "C", 44: "E", 45: "I", -11: "S"}
+
+
+def summary(value):
+    m = value["metrics"]
+    return {
+        **{k: [m[k]["n"], m[k]["d"]] for k in METRICS},
+        "cells": m["cells_per_core"]["n"] / m["exact"]["d"],
+        "actions": value["cost"]["mean"],
+    }
+
+
+def package(main, extra, review, seed, lookup, shared):
+    part = str(seed)
+    folder = main / f"replay-{seed}"
+    rows = read(folder / "deck.json")
+    design.validate_deck(rows, FAMILIES)
+    indices = {tuple(r[1:]): i for i, r in enumerate(rows)}
+    order = [
+        indices[(k, w, flip, n)]
+        for k in FAMILIES
+        for w in design.WORKLOADS
+        for flip in (False, True)
+        for n in design.NOTES
+    ]
+    signals = {}
+    for k in FAMILIES:
+        trials = read(main / f"run-{seed}" / (k + ".json"))["rows"]
+        table = {(w, c, i): EXITS[code] for w, c, i, code, *_ in trials}
+        signals[k] = {
+            w: "".join(table[(w, c, i)] for c in design.CELLS for i in range(5))
+            for w in design.WORKLOADS
+        }
+    histories = {}
+    for key in METHODS:
+        path = (
+            folder / (key + ".json.gz")
+            if key in policy.POLICIES
+            else extra / f"{key}-{seed}.json.gz"
+        )
+        history = replay.unpack(path)["histories"]
+        entries = []
+        for i in order:
+            messages = history[i][0]
+            key_id = tuple(map(tuple, messages))
+            if key_id not in lookup:
+                lookup[key_id] = len(shared)
+                shared.append(messages)
+            entries.append(lookup[key_id])
+        histories[key] = entries
+    run = read(main / "report.json")["acquisitions"][part]
+    additions = read(extra / "extras.json")[part]
+    cert = read(extra / "certificate.json")[part]
+    scores = {}
+    for group in ("compatibility", "historical"):
+        standard = {k: summary(v) for k, v in run[group]["policies"].items()}
+        standard.update({k: summary(v[group]) for k, v in additions.items()})
+        scores[group] = standard
+    return dict(
+        observed=signals,
+        shuffle=design.shuffle_control(FAMILIES, seed),
+        traces=histories,
+        scores=scores,
+        certificate=cert,
+        routing=review[part]["routes"],
+        checks=run["checks"],
+        metadata={k: v for k, v in run["metadata"].items() if k != "null_hit_counts"},
+    )
+
+
+def paired(root):
+    report = read(root / "transfer.json")
+    if report["status"] != "FINITE_TRANSFER_ONLY":
+        return {"status": report["status"]}
+    rows = {
+        key: read(root / "run-314159" / (key + ".json"))["rows"]
+        for key in ("T1", "T2", "T3", "T4")
+    }
+    cases = []
+    for case in report["cases"]:
+        key, idx, w = case["family"], case["pair"], case["operation"]
+        reasons = []
+        for coords in design.CELLS:
+            c, d, e = map(int, coords)
+            values = {r[6] for r in rows[key] if r[0:4] == [idx + c, d, e, w]}
+            reasons.append(sorted(values))
+        results = {
+            method: [[entry["label"], entry["cells"]] for entry in choices]
+            for method, choices in case["predictions"].items()
+        }
+        cases.append(
+            dict(
+                family=key,
+                operation=w,
+                clients=case["clients"],
+                dependencies=case["dependencies"],
+                truth=case["truth"],
+                signature=case["signature"],
+                reasons=reasons,
+                predictions=results,
+            )
+        )
+    return dict(
+        status=report["status"],
+        cases=cases,
+        targets=report["targets"],
+        methods={
+            method: [row["canonical"]["total"], row["swapped"]["total"]]
+            for method, row in report["methods"].items()
+        },
+    )
+
+
+def classifiers(root):
+    result = {}
+    for variant in ("pretrained", "reinitialized"):
+        predictions = {}
+        doc = read(root / (variant + ".json"))
+        for run in doc["results"]["seeds"]:
+            predictions[run["seed"]] = {
+                method: "".join(
+                    k if k in ("x", "y") else "-" for k in run[method][:256]
+                )
+                for method in ("trained", "untrained", "nearest")
+            }
+        result[variant] = predictions
+    return result
+
+
+def data(root):
+    main = root / "main"
+    report = read(main / "report.json")
+    require(report["suite"] == "interventions-v2.0", "wrong source")
+    lookup = {}
+    history = []
+    review = read(root / "review.json")
+    panels = {
+        seed: package(main, root / "extra", review, seed, lookup, history)
+        for seed in SEEDS
+    }
+    return dict(
+        status=report["status"],
+        report=sha(main / "report.json"),
+        panels=panels,
+        history=history,
+        families=FAMILIES,
+        info=design.public_manifests(),
+        gold=[v[0] for v in design.GOLD.values()],
+        methods=METHODS,
+        transfer=paired(root / "paired"),
+        grid=classifiers(root / "grid"),
+    )
+
+
+def render(view, destination):
+    template = (ASSETS / "template.html").read_text()
+    content = json.dumps(
+        view, sort_keys=True, ensure_ascii=True, allow_nan=False, separators=(",", ":")
+    ).replace("<", "\\u003c")
+    html = (
+        template.replace("/*STYLE*/", (ASSETS / "style.css").read_text())
+        .replace("/*SCRIPT*/", (ASSETS / "app.js").read_text())
+        .replace("/*RECORDS*/", content)
+    )
+    require(
+        all(token not in html for token in ("/*RECORDS*/", "/*STYLE*/", "/*SCRIPT*/")),
+        "incomplete viewer",
+    )
+    destination.write_text(html, encoding="utf-8")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("out", type=Path)
+    parser.add_argument("--public", type=Path, default=records.PUBLIC)
+    args = parser.parse_args()
+    require(not args.out.exists(), "use a new destination")
+    with tempfile.TemporaryDirectory() as work:
+        extracted = Path(work) / "data"
+        records.restore(args.public, extracted)
+        render(data(extracted), args.out)
+    print("Viewer created", args.out.name)
