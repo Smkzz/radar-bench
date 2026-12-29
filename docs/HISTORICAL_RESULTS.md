@@ -64,3 +64,43 @@ Dates in the original evidence do not move. A later pass is evidence
 of recovery on this fixture, and does not identify a causal commit, prove
 a permanent repair or assign responsibility. See the [extension selected
 after observing persistence](PATCH_SEQUENCE.md).
+
+## When did A01 and A03 first pass again?
+
+The [post-hoc extension](PATCH_SEQUENCE.md) tested every remaining patch in
+the two selected series, with a repeated pre-incident control. These 80
+additional processes use new installations. Columns .0 and .1 reuse the
+neighboring-release measurements above. Each entry counts symptom-positive
+trials across two installations.
+
+| Series | .0 | .1 | .2 | .3 | .4 | First observed pass in series |
+|---|---:|---:|---:|---:|---:|---|
+| A01 · pandas 2.1 | 10/10 | 10/10 | 10/10 | 10/10 | 0/10 | 2.1.4 |
+| A03 · pandas 1.4 | 10/10 | 10/10 | 0/10 | 0/10 | 0/10 | 1.4.2 |
+
+The A01 pickle was byte-identical across all four installations, and 2.1.4
+had already passed a control before the extension. A03 produced a nullable
+integer column with a pandas NA scalar on 1.4.0–1.4.1 and an object column
+with literal Python None on 1.4.2–1.4.4. Every tested release preserved 42
+and logical missingness. Both repeat references passed on all trials.
+[Inspect the maintenance measurements](../evidence/interventions-v2.0/maintenance.csv).
+
+## What the upstream projects documented
+
+We checked the release notes against the measured recoveries. A maintainer's
+description adds evidence about the intended behavior. The version tests
+alone cannot supply it.
+
+| Case | Release record and time boundary |
+|---|---|
+| A01 | [pandas 2.1.4, 8 December 2023](https://github.com/pandas-dev/pandas/blob/v2.1.4/doc/source/whatsnew/v2.1.4.rst#L16) explicitly lists the regression reading pandas 1.3 frames and links #55137. This was available **before** the 1 January 2024 cutoff. |
+| A02 | SciPy 1.15.0 lists the [read-only spline issue](https://github.com/scipy/scipy/blob/v1.15.0/doc/source/release/1.15.0-notes.rst#L942) and the [array subclass change](https://github.com/scipy/scipy/blob/v1.15.0/doc/source/release/1.15.0-notes.rst#L1579). The final release came after the 23 December 2024 cutoff. |
+| A03 | [pandas 1.4.2, 2 April 2022](https://github.com/pandas-dev/pandas/blob/v1.4.2/doc/source/whatsnew/v1.4.2.rst#L22) calls the explicit dictionary replacement with None a regression and cites #45601. This resolves the later project position. The original ambiguity assessment refers to 15 February 2022. |
+| A04 | [pandas 2.2.1, 22 February 2024](https://github.com/pandas-dev/pandas/blob/v2.2.1/doc/source/whatsnew/v2.2.1.rst#L45) describes the incorrect update warning and cites #57124. That date is after 15 February 2024. |
+| A05 | [pandas 3.0.5, 22 July 2026](https://github.com/pandas-dev/pandas/blob/v3.0.5/doc/source/whatsnew/v3.0.5.rst#L17) reports a wheel build incompatibility and cites [#66086](https://github.com/pandas-dev/pandas/issues/66086) on Python 3.14 and related datetime paths. Our Python 3.13 conversion is [#66085](https://github.com/pandas-dev/pandas/issues/66085). The later note is consistent with recovery but does not independently establish the cause of this crash. The cutoff was 29 June 2026. |
+
+All five selected symptoms thus have a later passing release in these
+experiments. That statement uses follow-up information selected in part
+because the symptom persisted. It does not show that an investigator could
+have predicted the passing versions, or that the original five cases are a
+representative sample of release failures.
