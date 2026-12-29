@@ -122,7 +122,27 @@ EXPECTED = {
 }
 
 
+WRAPPER = "<built-in function soft_unicode> returned a result with an exception set"
+CAUSE = (
+    "'soft_unicode' has been renamed to 'soft_str'. "
+    "The old name will be removed in MarkupSafe 2.1."
+)
+
+
+def wrapped_digest():
+    return hashlib.sha256((WRAPPER + "\n" + CAUSE).encode()).hexdigest()
+
+
 def classify(key, strict, exception):
+    if (
+        key == "T3"
+        and strict
+        and type(exception) is SystemError
+        and str(exception) == WRAPPER
+        and type(exception.__cause__) is DeprecationWarning
+        and str(exception.__cause__) == CAUSE
+    ):
+        return "wrapped_deprecation"
     if strict and isinstance(exception, DeprecationWarning):
         return "deprecation"
     for typ, text, label in EXPECTED[key]:
@@ -147,7 +167,13 @@ def main():
     warnings.simplefilter("error" if strict else "ignore", category=DeprecationWarning)
     try:
         PROBES[job["family"]](job["old_call"])
-    except (DeprecationWarning, AttributeError, ImportError, TypeError) as exc:
+    except (
+        DeprecationWarning,
+        AttributeError,
+        ImportError,
+        TypeError,
+        SystemError,
+    ) as exc:
         label = classify(job["family"], strict, exc)
         if label is None:
             raise
@@ -155,7 +181,11 @@ def main():
         while tb.tb_next:
             tb = tb.tb_next
         origin = tb.tb_frame.f_globals["__name__"]
-        detail = hashlib.sha256(str(exc).encode()).hexdigest()
+        detail = (
+            wrapped_digest()
+            if label == "wrapped_deprecation"
+            else hashlib.sha256(str(exc).encode()).hexdigest()
+        )
         print(json.dumps([label, type(exc).__name__, origin, tb.tb_lineno, detail]))
         return 42
     print(json.dumps(["ok", None, None, None, None]))

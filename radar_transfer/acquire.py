@@ -25,7 +25,7 @@ from radar_v2.files import (
     write,
 )
 from . import SUITE, worker
-from .probe import EXPECTED
+from .probe import EXPECTED, wrapped_digest
 
 HERE = Path(__file__).resolve().parent
 HEX = re.compile("[0-9a-f]{64}")
@@ -178,6 +178,13 @@ def validate(doc, data, key, seed):
             )
             require(
                 (reason == "deprecation" and trial[2] == 1 and kind.endswith("Warning"))
+                or (
+                    reason == "wrapped_deprecation"
+                    and key == "T3"
+                    and trial[2] == 1
+                    and kind == "SystemError"
+                    and detail == wrapped_digest()
+                )
                 or expected.get(reason) == kind,
                 "unexpected exception",
             )

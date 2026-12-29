@@ -99,3 +99,18 @@ def test_panel_disagreement_prevents_transfer_score(monkeypatch, tmp_path):
     result = analysis.results(tmp_path)
     assert result["status"] == "BLOCKED_INTERPRETATION" and result["instability"]
     assert "methods" not in result
+
+
+def test_wrap_only_the_measured_promoted_warning():
+    exc = SystemError(probe.WRAPPER)
+    assert probe.classify("T3", True, exc) is None
+    exc.__cause__ = DeprecationWarning(probe.CAUSE)
+    assert probe.classify("T3", True, exc) == "wrapped_deprecation"
+    assert probe.classify("T3", False, exc) is None
+    assert probe.classify("T1", True, exc) is None
+    changed = SystemError("other")
+    changed.__cause__ = exc.__cause__
+    assert probe.classify("T3", True, changed) is None
+    for cause in (TypeError(probe.CAUSE), DeprecationWarning("other")):
+        exc.__cause__ = cause
+        assert probe.classify("T3", True, exc) is None

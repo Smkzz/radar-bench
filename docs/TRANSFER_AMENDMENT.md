@@ -27,3 +27,7 @@ observation. It was not part of the original implementation.
 
 For a replay with the input wheels and local image available, use
 `python -m scripts.replication.soft_unicode /path/to/inputs evidence/interventions-v2.0/setup/t3-chain.json`.
+
+A recognized observation is recorded as `wrapped_deprecation`. Its detail
+digest covers the SystemError text, a newline, then the underlying warning
+text. Other diagnostics retain the digest of the exception message alone.
