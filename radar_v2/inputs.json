@@ -1,0 +1,566 @@
+{
+  "artifacts": {
+    "Pillow-10.0.0-cp310-cp310-manylinux_2_17_x86_64.manylinux2014_x86_64.whl": {
+      "project": "pillow",
+      "published": "2023-07-01T14:56:30.023334Z",
+      "registry": "pypi",
+      "sha256": "520f2a520dc040512699f20fa1c363eed506e94248d71f85412b625026f6142c",
+      "size": 3314487,
+      "url": "https://files.pythonhosted.org/packages/7b/c9/08de9a629ce7cdeaea0ddca716e9efcd1844b2650f5b9dd8ec5609e40ffe/Pillow-10.0.0-cp310-cp310-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+      "version": "10.0.0"
+    },
+    "Pillow-9.5.0-cp310-cp310-manylinux_2_17_x86_64.manylinux2014_x86_64.whl": {
+      "project": "pillow",
+      "published": "2023-04-01T09:28:16.585100Z",
+      "registry": "pypi",
+      "sha256": "8f36397bf3f7d7c6a3abdea815ecf6fd14e7fcd4418ab24bae01008d8d8ca15e",
+      "size": 3308572,
+      "url": "https://files.pythonhosted.org/packages/59/1d/26a56ed1deae695a8c7d13fb514284ba8b9fd62bab9ebe6d6b474523b8b0/Pillow-9.5.0-cp310-cp310-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+      "version": "9.5.0"
+    },
+    "click-8.1.7-py3-none-any.whl": {
+      "project": "click",
+      "published": "2023-08-17T17:29:10.080169Z",
+      "registry": "pypi",
+      "sha256": "ae74fb96c20a0277a1d615f1e4d73c8414f5a98db8b799a7931d1582f3390c28",
+      "size": 97941,
+      "url": "https://files.pythonhosted.org/packages/00/2e/d53fa4befbf2cfa713304affc7ca780ce4fc1fd8710527771b58311a3229/click-8.1.7-py3-none-any.whl",
+      "version": "8.1.7"
+    },
+    "click-8.2.0-py3-none-any.whl": {
+      "project": "click",
+      "published": "2025-05-10T22:21:01.352121Z",
+      "registry": "pypi",
+      "sha256": "6b303f0b2aa85f1cb4e5303078fadcbcd4e476f114fab9b5007005711839325c",
+      "size": 102156,
+      "url": "https://files.pythonhosted.org/packages/a2/58/1f37bf81e3c689cc74ffa42102fa8915b59085f54a6e4a80bc6265c0f6bf/click-8.2.0-py3-none-any.whl",
+      "version": "8.2.0"
+    },
+    "commander-6.2.1.tgz": {
+      "project": "commander",
+      "registry": "npm",
+      "registry_integrity": "sha512-U7VdrJFnJgo4xjrHpTzu0yrHPGImdsmD95ZlgYSEajAn2JKzDhDTPG9kBTefmObL2w/ngeZnilk+OV9CG3d7UA==",
+      "sha256": "e21f2f185d897142dc98b63adc031a9753f5943db4c1bc09dc476a33020db13a",
+      "size": 30609,
+      "url": "https://registry.npmjs.org/commander/-/commander-6.2.1.tgz",
+      "version": "6.2.1"
+    },
+    "commander-7.2.0.tgz": {
+      "project": "commander",
+      "registry": "npm",
+      "registry_integrity": "sha512-QrWXB+ZQSVPmIWIhtEO9H+gwHaMGYiF5ChvoJ+K9ZGHG/sVsa6yiesAD1GC/x46sET00Xlwo1u49RVVVzvcSkw==",
+      "sha256": "cbb0895e31309d01f270ba9e94a0bea386acab0165672f6a1539df8b3a6448f6",
+      "size": 38162,
+      "url": "https://registry.npmjs.org/commander/-/commander-7.2.0.tgz",
+      "version": "7.2.0"
+    },
+    "date-fns-1.30.1.tgz": {
+      "project": "date-fns",
+      "registry": "npm",
+      "registry_integrity": "sha512-hBSVCvSmWC+QypYObzwGOd9wqdDpOt+0wl0KbU+R+uuZBS1jN8VsD1ss3irQDknRj5NvxiTF6oj/nDRnN/UQNw==",
+      "sha256": "e268f64039051d9cfae7d2bbb1d21d02687b681fbf2096db58feb97862f79457",
+      "size": 115156,
+      "url": "https://registry.npmjs.org/date-fns/-/date-fns-1.30.1.tgz",
+      "version": "1.30.1"
+    },
+    "date-fns-2.0.0.tgz": {
+      "project": "date-fns",
+      "registry": "npm",
+      "registry_integrity": "sha512-nGZDA64Ktq5uTWV4LEH3qX+foV4AguT5qxwRlJDzJtf57d4xLNwtwrfb7SzKCoikoae8Bvxf0zdaEG/xWssp/w==",
+      "sha256": "2ac68382b89be329e8296205596c5e506fd256dcade84d9b31121c1c3e0d32d2",
+      "size": 947757,
+      "url": "https://registry.npmjs.org/date-fns/-/date-fns-2.0.0.tgz",
+      "version": "2.0.0"
+    },
+    "joblib-1.4.2-py3-none-any.whl": {
+      "project": "joblib",
+      "published": "2024-05-02T12:15:00.765677Z",
+      "registry": "pypi",
+      "sha256": "06d478d5674cbc267e7496a410ee875abd68e4340feff4490bcb7afb88060ae6",
+      "size": 301817,
+      "url": "https://files.pythonhosted.org/packages/91/29/df4b9b42f2be0b623cbd5e2140cafcaa2bef0759a00b7b70104dcfe2fb51/joblib-1.4.2-py3-none-any.whl",
+      "version": "1.4.2"
+    },
+    "lodash-3.10.1.tgz": {
+      "project": "lodash",
+      "registry": "npm",
+      "registry_integrity": "sha512-9mDDwqVIma6OZX79ZlDACZl8sBm0TEnkf99zV3iMA4GzkIT/9hiqP5mY0HoT1iNLCrKc/R1HByV+yJfRWVJryQ==",
+      "sha256": "4578a0a45fae7bfc8f0ea464e9ca3b1330ad6d2c4696d61dc7e7afdcf4e2c925",
+      "size": 173550,
+      "url": "https://registry.npmjs.org/lodash/-/lodash-3.10.1.tgz",
+      "version": "3.10.1"
+    },
+    "lodash-4.17.21.tgz": {
+      "project": "lodash",
+      "registry": "npm",
+      "registry_integrity": "sha512-v2kDEe57lecTulaDIuNTPy3Ry4gLGJ6Z1O3vE1krgXZNrsQ+LFTGHVxVjcXPs17LhbZVGedAJv8XZ1tvj5FvSg==",
+      "sha256": "6a087ac9e5702a0c9d60fbcd48696012646ec8df1491dea472b150e79fcaf804",
+      "size": 318961,
+      "url": "https://registry.npmjs.org/lodash/-/lodash-4.17.21.tgz",
+      "version": "4.17.21"
+    },
+    "marked-7.0.5.tgz": {
+      "project": "marked",
+      "registry": "npm",
+      "registry_integrity": "sha512-lwNAFTfXgqpt/XvK17a/8wY9/q6fcSPZT1aP6QW0u74VwaJF/Z9KbRcX23sWE4tODM+AolJNcUtErTkgOeFP/Q==",
+      "sha256": "fadbf37b8fe7bb602f19f59a20209b69bfc7a61c81e91656ae86e909ccccf7ce",
+      "size": 185792,
+      "url": "https://registry.npmjs.org/marked/-/marked-7.0.5.tgz",
+      "version": "7.0.5"
+    },
+    "marked-8.0.1.tgz": {
+      "project": "marked",
+      "registry": "npm",
+      "registry_integrity": "sha512-eEbeEb/mJwh+sNLEhHOWtxMgjN/NEwZUBs1nkiIH2sTQTq07KmPMQ48ihyvo5+Ya56spVOPhunfGr6406crCVA==",
+      "sha256": "28183493bd3ba5fad070689b1d0f4116e3266768121aee81aaa08ac8c8d1d7dd",
+      "size": 164346,
+      "url": "https://registry.npmjs.org/marked/-/marked-8.0.1.tgz",
+      "version": "8.0.1"
+    },
+    "node-v20.18.1-linux-x64.tar.xz": {
+      "project": "node",
+      "registry": "nodejs",
+      "sha256": "c6fa75c841cbffac851678a472f2a5bd612fff8308ef39236190e1f8dbb0e567",
+      "size": 25792116,
+      "url": "https://nodejs.org/dist/v20.18.1/node-v20.18.1-linux-x64.tar.xz",
+      "version": "20.18.1"
+    },
+    "numpy-1.21.5-cp310-cp310-manylinux_2_17_x86_64.manylinux2014_x86_64.whl": {
+      "project": "numpy",
+      "published": "2021-12-20T00:05:48.545420Z",
+      "registry": "pypi",
+      "sha256": "dc4b2fb01f1b4ddbe2453468ea0719f4dbb1f5caa712c8b21bb3dd1480cd30d9",
+      "size": 15906228,
+      "url": "https://files.pythonhosted.org/packages/b3/1c/001ee062f215a5a8b44a3e8a80bd6f504a53f55426c3ea37ffdba472e98f/numpy-1.21.5-cp310-cp310-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+      "version": "1.21.5"
+    },
+    "numpy-1.25.2-cp310-cp310-manylinux_2_17_x86_64.manylinux2014_x86_64.whl": {
+      "project": "numpy",
+      "published": "2023-07-31T14:52:07.478096Z",
+      "registry": "pypi",
+      "sha256": "f08f2e037bba04e707eebf4bc934f1972a315c883a9e0ebfa8a7756eabf9e357",
+      "size": 18219190,
+      "url": "https://files.pythonhosted.org/packages/71/3c/3b1981c6a1986adc9ee7db760c0c34ea5b14ac3da9ecfcf1ea2a4ec6c398/numpy-1.25.2-cp310-cp310-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+      "version": "1.25.2"
+    },
+    "numpy-1.26.4-cp310-cp310-manylinux_2_17_x86_64.manylinux2014_x86_64.whl": {
+      "project": "numpy",
+      "published": "2024-02-05T23:49:25.361491Z",
+      "registry": "pypi",
+      "sha256": "ffa75af20b44f8dba823498024771d5ac50620e6915abac414251bd971b4529f",
+      "size": 18240889,
+      "url": "https://files.pythonhosted.org/packages/4b/d7/ecf66c1cd12dc28b4040b15ab4d17b773b87fa9d29ca16125de01adb36cd/numpy-1.26.4-cp310-cp310-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+      "version": "1.26.4"
+    },
+    "numpy-2.0.0-cp310-cp310-manylinux_2_17_x86_64.manylinux2014_x86_64.whl": {
+      "project": "numpy",
+      "published": "2024-06-16T13:08:22.240027Z",
+      "registry": "pypi",
+      "sha256": "6d7696c615765091cc5093f76fd1fa069870304beaccfd58b5dcc69e55ef49c1",
+      "size": 19282097,
+      "url": "https://files.pythonhosted.org/packages/d6/a8/6a2419c40c7b6f7cb4ef52c532c88e55490c4fa92885964757d507adddce/numpy-2.0.0-cp310-cp310-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+      "version": "2.0.0"
+    },
+    "numpy-2.2.0-cp310-cp310-manylinux_2_17_x86_64.manylinux2014_x86_64.whl": {
+      "project": "numpy",
+      "published": "2024-12-08T15:22:18.524405Z",
+      "registry": "pypi",
+      "sha256": "122fd2fcfafdefc889c64ad99c228d5a1f9692c3a83f56c292618a59aa60ae83",
+      "size": 16378908,
+      "url": "https://files.pythonhosted.org/packages/4c/49/c2adeccc8a47bcd9335ec000dfcb4de34a7c34aeaa23af57cd504017e8c3/numpy-2.2.0-cp310-cp310-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+      "version": "2.2.0"
+    },
+    "numpy-2.4.6-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl": {
+      "project": "numpy",
+      "published": "2026-05-18T23:34:45.075155Z",
+      "registry": "pypi",
+      "sha256": "a7830bab239b79cda9c08c2da014761cafb48da6150e1da17ac06283f43b6089",
+      "size": 16633220,
+      "url": "https://files.pythonhosted.org/packages/a5/9d/3584b9984ca4c047aea75214ce1a4c4c73d849bd71b604264b7f5653f8a8/numpy-2.4.6-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+      "version": "2.4.6"
+    },
+    "packaging-21.3-py3-none-any.whl": {
+      "project": "packaging",
+      "published": "2021-11-18T00:39:10.932370Z",
+      "registry": "pypi",
+      "sha256": "ef103e05f519cdc783ae24ea4e2e0f508a9c99b2d4969652eed6a2e1ea5bd522",
+      "size": 40750,
+      "url": "https://files.pythonhosted.org/packages/05/8e/8de486cbd03baba4deef4142bd643a3e7bbe954a784dc1bb17142572d127/packaging-21.3-py3-none-any.whl",
+      "version": "21.3"
+    },
+    "packaging-22.0-py3-none-any.whl": {
+      "project": "packaging",
+      "published": "2022-12-07T23:18:10.230604Z",
+      "registry": "pypi",
+      "sha256": "957e2148ba0e1a3b282772e791ef1d8083648bc131c8ab0c1feba110ce1146c3",
+      "size": 42619,
+      "url": "https://files.pythonhosted.org/packages/8f/7b/42582927d281d7cb035609cd3a543ffac89b74f3f4ee8e1c50914bcb57eb/packaging-22.0-py3-none-any.whl",
+      "version": "22.0"
+    },
+    "pandas-1.3.4-cp310-cp310-manylinux_2_17_x86_64.manylinux2014_x86_64.whl": {
+      "project": "pandas",
+      "published": "2021-10-17T16:43:17.544886Z",
+      "registry": "pypi",
+      "sha256": "d99d2350adb7b6c3f7f8f0e5dfb7d34ff8dd4bc0a53e62c445b7e43e163fce63",
+      "size": 11541622,
+      "url": "https://files.pythonhosted.org/packages/73/80/92054f76660e1b65f84de36d42385429c4db1837e5be579615be07955699/pandas-1.3.4-cp310-cp310-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+      "version": "1.3.4"
+    },
+    "pandas-1.3.5-cp310-cp310-manylinux_2_17_x86_64.manylinux2014_x86_64.whl": {
+      "project": "pandas",
+      "published": "2021-12-12T14:39:44.997046Z",
+      "registry": "pypi",
+      "sha256": "2651d75b9a167cc8cc572cf787ab512d16e316ae00ba81874b560586fa1325e0",
+      "size": 11549648,
+      "url": "https://files.pythonhosted.org/packages/ff/7a/1ce22f0f009ee31878f717bd5b3221e993a7ebc02391d7a315982c2224dc/pandas-1.3.5-cp310-cp310-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+      "version": "1.3.5"
+    },
+    "pandas-1.4.0-cp310-cp310-manylinux_2_17_x86_64.manylinux2014_x86_64.whl": {
+      "project": "pandas",
+      "published": "2022-01-22T14:47:46.085085Z",
+      "registry": "pypi",
+      "sha256": "fe454180ad31bbbe1e5d111b44443258730467f035e26b4e354655ab59405871",
+      "size": 11692528,
+      "url": "https://files.pythonhosted.org/packages/62/bb/44a4fd4dfcabc2b0c737bec472531f8156ac50b1f71bea8717afd7e5c1a4/pandas-1.4.0-cp310-cp310-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+      "version": "1.4.0"
+    },
+    "pandas-2.1.0-cp310-cp310-manylinux_2_17_x86_64.manylinux2014_x86_64.whl": {
+      "project": "pandas",
+      "published": "2023-08-30T13:13:36.509053Z",
+      "registry": "pypi",
+      "sha256": "9d81e1813191070440d4c7a413cb673052b3b4a984ffd86b8dd468c45742d3cc",
+      "size": 12662125,
+      "url": "https://files.pythonhosted.org/packages/fb/4f/4a4372b2e24439f559b73318683486831d75e59544ae02bf8dec8dd6f48b/pandas-2.1.0-cp310-cp310-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+      "version": "2.1.0"
+    },
+    "pandas-2.1.4-cp310-cp310-manylinux_2_17_x86_64.manylinux2014_x86_64.whl": {
+      "project": "pandas",
+      "published": "2023-12-08T15:37:14.928539Z",
+      "registry": "pypi",
+      "sha256": "00028e6737c594feac3c2df15636d73ace46b8314d236100b57ed7e4b9ebe8d9",
+      "size": 12265858,
+      "url": "https://files.pythonhosted.org/packages/b1/67/aca1f6e215d957d24d0a290321f368503305480268f9617bf625243e9dea/pandas-2.1.4-cp310-cp310-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+      "version": "2.1.4"
+    },
+    "pandas-2.2.0-cp310-cp310-manylinux_2_17_x86_64.manylinux2014_x86_64.whl": {
+      "project": "pandas",
+      "published": "2024-01-20T02:19:14.193343Z",
+      "registry": "pypi",
+      "sha256": "20404d2adefe92aed3b38da41d0847a143a09be982a31b85bc7dd565bdba0f4e",
+      "size": 13010773,
+      "url": "https://files.pythonhosted.org/packages/b3/b3/3102c3a4abca1093e50cfec2213102a1c65c0b318a4431395d0121e6e690/pandas-2.2.0-cp310-cp310-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+      "version": "2.2.0"
+    },
+    "pandas-3.0.3-cp313-cp313-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl": {
+      "project": "pandas",
+      "published": "2026-05-11T18:53:07.643337Z",
+      "registry": "pypi",
+      "sha256": "a4eeb6830daf35a71cc09649bd823e2b542dac246cdee9614c6e4bd65028cd6a",
+      "size": 10891243,
+      "url": "https://files.pythonhosted.org/packages/99/68/1237369725aa617bb358263d535803e3053fdbc593513ec5ed9c9896b5b6/pandas-3.0.3-cp313-cp313-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl",
+      "version": "3.0.3"
+    },
+    "pandas-3.0.4-cp313-cp313-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl": {
+      "project": "pandas",
+      "published": "2026-06-28T15:30:46.904637Z",
+      "registry": "pypi",
+      "sha256": "6afa70bd5a24cedf0c983d888f7d48c3ca1bc5fc095d38a3e6277e85f9bd4ab3",
+      "size": 10762008,
+      "url": "https://files.pythonhosted.org/packages/50/68/7abd718ed1b373e47684bb788dec0b547ed218a41a15e0b04d05b81d1779/pandas-3.0.4-cp313-cp313-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl",
+      "version": "3.0.4"
+    },
+    "pyparsing-3.0.9-py3-none-any.whl": {
+      "project": "pyparsing",
+      "published": "2022-05-10T23:26:03.201008Z",
+      "registry": "pypi",
+      "sha256": "5026bae9a10eeaefb61dab2f09052b9f4307d44aee4eda64b309723d8d206bbc",
+      "size": 98338,
+      "url": "https://files.pythonhosted.org/packages/6c/10/a7d0fa5baea8fe7b50f448ab742f26f52b80bfca85ac2be9d35cdd9a3246/pyparsing-3.0.9-py3-none-any.whl",
+      "version": "3.0.9"
+    },
+    "python_dateutil-2.8.2-py2.py3-none-any.whl": {
+      "project": "python-dateutil",
+      "published": "2021-07-14T08:19:18.161589Z",
+      "registry": "pypi",
+      "sha256": "961d03dc3453ebbc59dbdea9e4e11c5651520a876d0f4db161e8674aae935da9",
+      "size": 247702,
+      "url": "https://files.pythonhosted.org/packages/36/7a/87837f39d0296e723bb9b62bbb257d0355c7f6128853c78955f57342a56d/python_dateutil-2.8.2-py2.py3-none-any.whl",
+      "version": "2.8.2"
+    },
+    "python_dateutil-2.9.0.post0-py2.py3-none-any.whl": {
+      "project": "python-dateutil",
+      "published": "2024-03-01T18:36:18.570437Z",
+      "registry": "pypi",
+      "sha256": "a8b2bc7bffae282281c8140a97d3aa9c14da0b136dfe83f850eea9a5f7470427",
+      "size": 229892,
+      "url": "https://files.pythonhosted.org/packages/ec/57/56b9bcc3c9c6a792fcbaf139543cee77261f3651ca9da0c93f5c1221264b/python_dateutil-2.9.0.post0-py2.py3-none-any.whl",
+      "version": "2.9.0.post0"
+    },
+    "pytz-2021.3-py2.py3-none-any.whl": {
+      "project": "pytz",
+      "published": "2021-10-02T03:56:30.247030Z",
+      "registry": "pypi",
+      "sha256": "3672058bc3453457b622aab7a1c3bfd5ab0bdae451512f6cf25f64ed37f5b87c",
+      "size": 503471,
+      "url": "https://files.pythonhosted.org/packages/d3/e3/d9f046b5d1c94a3aeab15f1f867aa414f8ee9d196fae6865f1d6a0ee1a0b/pytz-2021.3-py2.py3-none-any.whl",
+      "version": "2021.3"
+    },
+    "pytz-2023.3.post1-py2.py3-none-any.whl": {
+      "project": "pytz",
+      "published": "2023-09-05T01:56:55.916035Z",
+      "registry": "pypi",
+      "sha256": "ce42d816b81b68506614c11e8937d3aa9e41007ceb50bfdcb0749b921bf646c7",
+      "size": 502454,
+      "url": "https://files.pythonhosted.org/packages/32/4d/aaf7eff5deb402fd9a24a1449a8119f00d74ae9c2efa79f8ef9994261fc2/pytz-2023.3.post1-py2.py3-none-any.whl",
+      "version": "2023.3.post1"
+    },
+    "scikit_learn-1.6.0-cp310-cp310-manylinux_2_17_x86_64.manylinux2014_x86_64.whl": {
+      "project": "scikit-learn",
+      "published": "2024-12-09T16:01:12.487277Z",
+      "registry": "pypi",
+      "sha256": "a46d3ca0f11a540b8eaddaf5e38172d8cd65a86cb3e3632161ec96c0cffb774c",
+      "size": 13490128,
+      "url": "https://files.pythonhosted.org/packages/50/79/d21599fc44d2d497ced440480670b6314ebc00308e3bae0d0ebca44cd481/scikit_learn-1.6.0-cp310-cp310-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+      "version": "1.6.0"
+    },
+    "scipy-1.14.1-cp310-cp310-manylinux_2_17_x86_64.manylinux2014_x86_64.whl": {
+      "project": "scipy",
+      "published": "2024-08-21T00:04:00.862017Z",
+      "registry": "pypi",
+      "sha256": "8e32dced201274bf96899e6491d9ba3e9a5f6b336708656466ad0522d8528f69",
+      "size": 41178528,
+      "url": "https://files.pythonhosted.org/packages/47/78/b0c2c23880dd1e99e938ad49ccfb011ae353758a2dc5ed7ee59baff684c3/scipy-1.14.1-cp310-cp310-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+      "version": "1.14.1"
+    },
+    "scipy-1.15.0rc1-cp310-cp310-manylinux_2_17_x86_64.manylinux2014_x86_64.whl": {
+      "project": "scipy",
+      "published": "2024-12-13T23:54:14.733554Z",
+      "registry": "pypi",
+      "sha256": "9fbfae540e376ff8e453896038da35359f590f862efa3e4001241d47537b8b15",
+      "size": 40594710,
+      "url": "https://files.pythonhosted.org/packages/2e/e6/f849bd207a701d5542de9e184e56a08745b56457490a9c71f00da4f8ff5c/scipy-1.15.0rc1-cp310-cp310-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+      "version": "1.15.0rc1"
+    },
+    "six-1.16.0-py2.py3-none-any.whl": {
+      "project": "six",
+      "published": "2021-05-05T14:18:17.237677Z",
+      "registry": "pypi",
+      "sha256": "8abb2f1d86890a2dfb989f9a77cfcfd3e47c2a354b01111771326f8aa26e0254",
+      "size": 11053,
+      "url": "https://files.pythonhosted.org/packages/d9/5a/e7c31adbe875f2abbb91bd84cf2dc52d792b5a01506781dbcf25c91daf11/six-1.16.0-py2.py3-none-any.whl",
+      "version": "1.16.0"
+    },
+    "six-1.17.0-py2.py3-none-any.whl": {
+      "project": "six",
+      "published": "2024-12-04T17:35:26.475808Z",
+      "registry": "pypi",
+      "sha256": "4721f391ed90541fddacab5acf947aa0d3dc7d27b2e1e8eda2be8970586c3274",
+      "size": 11050,
+      "url": "https://files.pythonhosted.org/packages/b7/ce/149a00dd41f10bc29e5921b496af8b574d8413afcd5e30dfa0ed46c2cc5e/six-1.17.0-py2.py3-none-any.whl",
+      "version": "1.17.0"
+    },
+    "threadpoolctl-3.5.0-py3-none-any.whl": {
+      "project": "threadpoolctl",
+      "published": "2024-04-29T13:50:14.014558Z",
+      "registry": "pypi",
+      "sha256": "56c1e26c150397e58c4926da8eeee87533b1e32bef131bd4bf6a2f45f3185467",
+      "size": 18414,
+      "url": "https://files.pythonhosted.org/packages/4b/2c/ffbf7a134b9ab11a67b0cf0726453cedd9c5043a4fe7a35d1cefa9a1bcfb/threadpoolctl-3.5.0-py3-none-any.whl",
+      "version": "3.5.0"
+    },
+    "tzdata-2023.3-py2.py3-none-any.whl": {
+      "project": "tzdata",
+      "published": "2023-03-29T01:41:02.776275Z",
+      "registry": "pypi",
+      "sha256": "7e65763eef3120314099b6939b5546db7adce1e7d6f2e179e3df563c70511eda",
+      "size": 341835,
+      "url": "https://files.pythonhosted.org/packages/d5/fb/a79efcab32b8a1f1ddca7f35109a50e4a80d42ac1c9187ab46522b2407d7/tzdata-2023.3-py2.py3-none-any.whl",
+      "version": "2023.3"
+    },
+    "tzdata-2025.2-py2.py3-none-any.whl": {
+      "project": "tzdata",
+      "published": "2025-03-23T13:54:41.845043Z",
+      "registry": "pypi",
+      "sha256": "1a403fada01ff9221ca8044d701868fa132215d84beb92242d9acd2147f667a8",
+      "size": 347839,
+      "url": "https://files.pythonhosted.org/packages/5c/23/c7abc0ca0a1526a0774eca151daeb8de62ec457e77262b66b359c3c7679e/tzdata-2025.2-py2.py3-none-any.whl",
+      "version": "2025.2"
+    }
+  },
+  "families": {
+    "A01": {
+      "component": "pandas",
+      "ecosystem": "python",
+      "image": "mirror.gcr.io/library/python@sha256:4d440b214e447deddc0a94de23a3d97d28dfafdf125a8b4bb8073381510c9ee2",
+      "panel": "historical",
+      "support": [
+        "numpy-1.25.2-cp310-cp310-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+        "python_dateutil-2.8.2-py2.py3-none-any.whl",
+        "pytz-2023.3.post1-py2.py3-none-any.whl",
+        "six-1.16.0-py2.py3-none-any.whl",
+        "tzdata-2023.3-py2.py3-none-any.whl"
+      ],
+      "versions": [
+        "pandas-1.3.4-cp310-cp310-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+        "pandas-2.1.0-cp310-cp310-manylinux_2_17_x86_64.manylinux2014_x86_64.whl"
+      ]
+    },
+    "A02": {
+      "component": "scipy",
+      "ecosystem": "python",
+      "image": "mirror.gcr.io/library/python@sha256:4d440b214e447deddc0a94de23a3d97d28dfafdf125a8b4bb8073381510c9ee2",
+      "panel": "historical",
+      "support": [
+        "joblib-1.4.2-py3-none-any.whl",
+        "numpy-2.2.0-cp310-cp310-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+        "scikit_learn-1.6.0-cp310-cp310-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+        "threadpoolctl-3.5.0-py3-none-any.whl"
+      ],
+      "versions": [
+        "scipy-1.14.1-cp310-cp310-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+        "scipy-1.15.0rc1-cp310-cp310-manylinux_2_17_x86_64.manylinux2014_x86_64.whl"
+      ]
+    },
+    "A03": {
+      "component": "pandas",
+      "ecosystem": "python",
+      "image": "mirror.gcr.io/library/python@sha256:dd3016f846b8f88d8f6c28b43f1da899f07259121aff403091e6f89a703c3d36",
+      "panel": "historical",
+      "support": [
+        "numpy-1.21.5-cp310-cp310-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+        "python_dateutil-2.8.2-py2.py3-none-any.whl",
+        "pytz-2021.3-py2.py3-none-any.whl",
+        "six-1.16.0-py2.py3-none-any.whl"
+      ],
+      "versions": [
+        "pandas-1.3.5-cp310-cp310-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+        "pandas-1.4.0-cp310-cp310-manylinux_2_17_x86_64.manylinux2014_x86_64.whl"
+      ]
+    },
+    "A04": {
+      "component": "pandas",
+      "ecosystem": "python",
+      "image": "mirror.gcr.io/library/python@sha256:4d440b214e447deddc0a94de23a3d97d28dfafdf125a8b4bb8073381510c9ee2",
+      "panel": "historical",
+      "support": [
+        "numpy-1.25.2-cp310-cp310-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+        "python_dateutil-2.8.2-py2.py3-none-any.whl",
+        "pytz-2023.3.post1-py2.py3-none-any.whl",
+        "six-1.16.0-py2.py3-none-any.whl",
+        "tzdata-2023.3-py2.py3-none-any.whl"
+      ],
+      "versions": [
+        "pandas-2.1.4-cp310-cp310-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+        "pandas-2.2.0-cp310-cp310-manylinux_2_17_x86_64.manylinux2014_x86_64.whl"
+      ]
+    },
+    "A05": {
+      "component": "pandas",
+      "ecosystem": "python",
+      "image": "mirror.gcr.io/library/python@sha256:9662417aace5ae7b8e2609cce472b72a8958e134ba372808abe9cc1a0c0125e6",
+      "panel": "historical",
+      "support": [
+        "numpy-2.4.6-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+        "python_dateutil-2.9.0.post0-py2.py3-none-any.whl",
+        "six-1.17.0-py2.py3-none-any.whl",
+        "tzdata-2025.2-py2.py3-none-any.whl"
+      ],
+      "versions": [
+        "pandas-3.0.3-cp313-cp313-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl",
+        "pandas-3.0.4-cp313-cp313-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl"
+      ]
+    },
+    "J01": {
+      "component": "lodash",
+      "ecosystem": "javascript",
+      "image": "mirror.gcr.io/library/python@sha256:63669fd2563fa90b0442fa7b568e66e3667755636cda086d7bcaaa895f66fe39",
+      "panel": "compatibility",
+      "support": [],
+      "versions": [
+        "lodash-3.10.1.tgz",
+        "lodash-4.17.21.tgz"
+      ]
+    },
+    "J02": {
+      "component": "commander",
+      "ecosystem": "javascript",
+      "image": "mirror.gcr.io/library/python@sha256:63669fd2563fa90b0442fa7b568e66e3667755636cda086d7bcaaa895f66fe39",
+      "panel": "compatibility",
+      "support": [],
+      "versions": [
+        "commander-6.2.1.tgz",
+        "commander-7.2.0.tgz"
+      ]
+    },
+    "J03": {
+      "component": "marked",
+      "ecosystem": "javascript",
+      "image": "mirror.gcr.io/library/python@sha256:63669fd2563fa90b0442fa7b568e66e3667755636cda086d7bcaaa895f66fe39",
+      "panel": "compatibility",
+      "support": [],
+      "versions": [
+        "marked-7.0.5.tgz",
+        "marked-8.0.1.tgz"
+      ]
+    },
+    "J04": {
+      "component": "date-fns",
+      "ecosystem": "javascript",
+      "image": "mirror.gcr.io/library/python@sha256:63669fd2563fa90b0442fa7b568e66e3667755636cda086d7bcaaa895f66fe39",
+      "panel": "compatibility",
+      "support": [],
+      "versions": [
+        "date-fns-1.30.1.tgz",
+        "date-fns-2.0.0.tgz"
+      ]
+    },
+    "P01": {
+      "component": "numpy",
+      "ecosystem": "python",
+      "image": "mirror.gcr.io/library/python@sha256:63669fd2563fa90b0442fa7b568e66e3667755636cda086d7bcaaa895f66fe39",
+      "panel": "compatibility",
+      "support": [],
+      "versions": [
+        "numpy-1.26.4-cp310-cp310-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+        "numpy-2.0.0-cp310-cp310-manylinux_2_17_x86_64.manylinux2014_x86_64.whl"
+      ]
+    },
+    "P02": {
+      "component": "pillow",
+      "ecosystem": "python",
+      "image": "mirror.gcr.io/library/python@sha256:63669fd2563fa90b0442fa7b568e66e3667755636cda086d7bcaaa895f66fe39",
+      "panel": "compatibility",
+      "support": [],
+      "versions": [
+        "Pillow-9.5.0-cp310-cp310-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+        "Pillow-10.0.0-cp310-cp310-manylinux_2_17_x86_64.manylinux2014_x86_64.whl"
+      ]
+    },
+    "P03": {
+      "component": "click",
+      "ecosystem": "python",
+      "image": "mirror.gcr.io/library/python@sha256:63669fd2563fa90b0442fa7b568e66e3667755636cda086d7bcaaa895f66fe39",
+      "panel": "compatibility",
+      "support": [],
+      "versions": [
+        "click-8.1.7-py3-none-any.whl",
+        "click-8.2.0-py3-none-any.whl"
+      ]
+    },
+    "P04": {
+      "component": "packaging",
+      "ecosystem": "python",
+      "image": "mirror.gcr.io/library/python@sha256:63669fd2563fa90b0442fa7b568e66e3667755636cda086d7bcaaa895f66fe39",
+      "panel": "compatibility",
+      "support": [
+        "pyparsing-3.0.9-py3-none-any.whl"
+      ],
+      "versions": [
+        "packaging-21.3-py3-none-any.whl",
+        "packaging-22.0-py3-none-any.whl"
+      ]
+    }
+  },
+  "node": "node-v20.18.1-linux-x64.tar.xz",
+  "runner_image": "mirror.gcr.io/library/python@sha256:63669fd2563fa90b0442fa7b568e66e3667755636cda086d7bcaaa895f66fe39"
+}
