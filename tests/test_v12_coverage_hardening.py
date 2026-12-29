@@ -87,7 +87,7 @@ def _completed_result() -> dict[str, Any]:
             "network_denied": True,
         },
         "runs": {
-            case_id: {"prediction": prediction, "ledger": {}}
+            case_id: {"prediction": prediction, "ledger": v12.ExperimentLedger().summary()}
             for case_id, prediction in predictions.items()
         },
         "episode_count": len(v12.ALL_CASE_IDS),
@@ -112,7 +112,7 @@ def _completed_result() -> dict[str, Any]:
             "network_denied": True,
             "cleanup_verified": True,
         },
-        "experiment_receipts": {case_id: {} for case_id in v12.ALL_CASE_IDS},
+        "experiment_receipts": {case_id: v12.ExperimentLedger().summary() for case_id in v12.ALL_CASE_IDS},
         "predictions": predictions,
         "source_provenance": {
             "suite": digest,
@@ -558,7 +558,7 @@ def test_v12_audits_and_evaluate_gate_paths(monkeypatch: pytest.MonkeyPatch, tmp
                 "network_denied": True,
                 "errors": [],
                 "predictions": {packet.episode_id: _prediction() for packet in packets},
-                "ledgers": {packet.episode_id: {} for packet in packets},
+                "ledgers": {packet.episode_id: v12.ExperimentLedger().summary() for packet in packets},
             }
 
     monkeypatch.setattr(v12, "ExternalCandidateProtocol", FakeProtocol)
@@ -1777,7 +1777,7 @@ def test_cli_error_and_v12_command_paths(
     monkeypatch.setattr(cli, "verify_artifacts", lambda *_args: {"status": "BLOCKED"})
     assert cli.command_artifacts(type("Args", (), {"action": "fetch", "suite": "decisive-v1.1", "output_root": str(tmp_path)})()) == 0
     assert cli.command_artifacts(type("Args", (), {"action": "verify", "suite": "decisive-v1.1", "artifact_root": str(tmp_path)})()) == cli.EXIT_EXTERNAL
-    valid = _completed_result()
+    valid = json.loads((ROOT / "evidence/decisive-v1.2/canonical-result.json").read_text())
     result_path = tmp_path / "result.json"
     result_path.write_text(json.dumps(valid), encoding="utf-8")
     assert cli.command_verify_results(type("Args", (), {"path": str(result_path)})()) == 0

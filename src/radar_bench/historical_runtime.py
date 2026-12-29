@@ -516,6 +516,7 @@ def _copy_declared_outputs(
         target = destination / name
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(source, target)
+        target.chmod(0o644)
     return True, None, {"expected": expected, "observed": observed, "bytes": total_bytes}
 
 
@@ -617,6 +618,8 @@ def _build_side(
             return None, "ARTIFACT_UNAVAILABLE"
         shutil.copyfile(source, wheels_dir / name)
     shutil.copyfile(Path(str(recipe["_reproducer_path"])), context / "reproducer.py")
+    # Only the temporary public copy is shared with the runtime UID.
+    (context / "reproducer.py").chmod(0o644)
     (context / "Dockerfile").write_text(_dockerfile(recipe, side, wheel_names), encoding="utf-8", newline="\n")
     image_tag = f"radar-bench-runtime-{uuid.uuid4().hex[:16]}"
     result = _run_docker(
@@ -731,6 +734,7 @@ def reconstruct_historical_cases(root: Path, artifact_root: Path | None = None) 
             work = Path(temporary)
             input_dir = work / "input"
             input_dir.mkdir()
+            input_dir.chmod(0o755)
             image_tags: list[str] = []
             side_errors: list[str] = []
             try:

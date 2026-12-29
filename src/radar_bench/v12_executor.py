@@ -355,9 +355,12 @@ class V12ExperimentExecutor:
             return None
         docker = shutil.which("docker") or "docker"
         name = "radar-v12-inventory-" + uuid.uuid4().hex[:12]
+        # The staging directory belongs to the invoking user. Copy as that
+        # owner so normal bind-mount writes and metadata updates can succeed.
+        owner = staging.stat()
         argv = [
             docker, "run", "--pull=never", "--name", name, "--network=none", "--read-only", "--cap-drop=ALL",
-            "--security-opt=no-new-privileges", "--user=0:0", "--memory=512m", "--memory-swap=512m",
+            "--security-opt=no-new-privileges", f"--user={owner.st_uid}:{owner.st_gid}", "--memory=512m", "--memory-swap=512m",
             "--cpus=1", "--pids-limit=128", "--tmpfs", "/tmp:rw,noexec,nosuid,nodev,size=256m,mode=1777",  # nosec B108 - container-local tmpfs, never a host path
             "--mount", f"type=volume,source={volume_name},dst=/input,readonly",
             "--mount", f"type=bind,src={staging},dst=/output",
@@ -392,7 +395,10 @@ class V12ExperimentExecutor:
 
     @staticmethod
     def _capture_is_complete(value: Any) -> bool:
-        return value.returncode is not None and not value.timed_out and not value.output_limit_exceeded and value.cleanup_error is None
+        # Docker reserves 125–127 for failed launches. Exit 139 is the
+        # recorded runtime failure of the historical A05 reproducer.
+        return (type(value.returncode) is int and value.returncode >= 0 and value.returncode not in (125, 126, 127)
+                and not value.timed_out and not value.output_limit_exceeded and value.cleanup_error is None)
 
     def _evaluator_receipt(self, request: Mapping[str, Any], control: Any, candidate: Any) -> dict[str, Any]:
         complete = self._capture_is_complete(control) and self._capture_is_complete(candidate)
@@ -417,7 +423,8 @@ class V12ExperimentExecutor:
         command = self._command_for(runtime, "candidate", request)
         if command is None:
             if request.get("capability") == "change_dependency_version":
-                return {"status": "UNSUPPORTED_EXPERIMENT", "observation": {"status": "APPROVED_VERSION_NOT_AVAILABLE"}}
+                return {"status": "UNSUPPORTED_EXPERIMENT", "observation": {"status": "APPROVED_VERSION_NOT_AVAILABLE"},
+                        "evaluator_receipt": {"cleanup_verified": True}}
             return {"status": "INVALID_REQUEST", "observation": {"status": "COMMAND_NOT_DECLARED_BY_RECIPE"}}
         control_command = self._command_for(runtime, "control", request)
         if control_command is None:
@@ -478,17 +485,15 @@ class V12ExperimentExecutor:
                                 "cleanup_error": value.cleanup_error,
                                 "excerpt": value.excerpt,
                             }
+                        receipt = self._evaluator_receipt(request, control_capture, capture)
                         result = {
                             "status": "COMPLETED" if capture.returncode == 0 else "OBSERVED_FAILURE",
                             "observation": {
                                 "control": summarize(control_capture),
                                 "candidate": summarize(capture),
-                                "useful": all(
-                                    self._capture_is_complete(value)
-                                    for value in (control_capture, capture)
-                                ),
+                                "useful": receipt["useful"],
                             },
-                            "evaluator_receipt": self._evaluator_receipt(request, control_capture, capture),
+                            "evaluator_receipt": receipt,
                         }
             finally:
                 if volume_created and volume_name is not None:

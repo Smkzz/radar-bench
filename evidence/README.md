@@ -1,5 +1,8 @@
 # Public evidence index
 
+See the [correction and fresh replications](correction-2026/README.md) before interpreting the original results.
+
+
 This directory contains concise, independently useful scientific and provenance
 evidence. Raw CI logs, scanner output, wheelhouses, and temporary execution
 directories belong in Actions artifacts or release assets, not the default tree.

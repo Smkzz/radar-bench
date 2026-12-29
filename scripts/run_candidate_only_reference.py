@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import argparse
 import json
 import secrets
 import tempfile
@@ -16,6 +17,7 @@ from radar_bench.v1_2 import (
     ExternalCandidateProtocol,
     canonical_digest,
     candidate_bundle_audit,
+    _validate_solvability_reference,
 )
 from radar_bench.v12_executor import V12ExperimentExecutor
 
@@ -148,6 +150,13 @@ def _totals(ledgers: Mapping[str, Any]) -> dict[str, int]:
 
 def main() -> int:
     root = Path(__file__).resolve().parents[1]
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--artifact-root", type=Path, default=root / "artifacts/external/decisive-v1.2")
+    parser.add_argument("--output", type=Path, default=Path("solvability-replay.json"))
+    args = parser.parse_args()
+    output = args.output.resolve()
+    if output.exists():
+        parser.error("Choose a new output file. Existing evidence is never overwritten.")
     candidate_path = root / "candidate" / "decisive-v1.2" / "candidate-bundle.json"
     candidate_document = json.loads(candidate_path.read_text(encoding="utf-8"))
     candidate_audit = candidate_bundle_audit(root)
@@ -176,7 +185,7 @@ def main() -> int:
     executor = V12ExperimentExecutor(
         root,
         episode_to_case=hidden_transport,
-        artifact_root=root / "artifacts" / "external" / "decisive-v1.2",
+        artifact_root=args.artifact_root.resolve(),
     )
 
     with tempfile.TemporaryDirectory(prefix="radar-reference-candidate-") as workspace:
@@ -186,7 +195,10 @@ def main() -> int:
             working_directory=Path(workspace),
             timeout_seconds=1800.0,
         )
-        result = protocol.run(packets, experiment_executor=executor)
+        # Shuffle the presentation order only, preserving the host binding.
+        presentation = packets.copy()
+        secrets.SystemRandom().shuffle(presentation)
+        result = protocol.run(presentation, experiment_executor=executor)
 
     ledgers = result.get("ledgers", {})
     if not isinstance(ledgers, Mapping):
@@ -211,12 +223,14 @@ def main() -> int:
         if not isinstance(ledger, Mapping):
             ledger = {}
         ledger_digest = canonical_digest({"episode_id": episode_id, "ledger": ledger})
+        raw_digests = ledger.get("response_digests")
+        response_digest = raw_digests[0] if isinstance(raw_digests, list) and len(raw_digests) == 1 else None
         prediction = dict(candidate_prediction)
         prediction.update(
             {
                 "episode_id": episode_id,
                 "evidence_digest": canonical_digest(packet.evidence),
-                "experiment_response_digest": ledger_digest,
+                "experiment_response_digest": response_digest,
             }
         )
         predictions.append(prediction)
@@ -237,6 +251,7 @@ def main() -> int:
                 "cleanup_verified": cleanup_verified,
                 "experiment_count": experiment_count,
                 "receipt_digest": ledger_digest,
+                "response_digest": response_digest,
             }
         )
         review.append(
@@ -269,7 +284,8 @@ def main() -> int:
         "metadata_only": {
             "case_type_signal": "NONE" if len(evidence_shapes) == 1 else "SIGNAL",
             "classifier_advantage": 0.0 if len(evidence_shapes) == 1 else 1.0,
-            "feature_source": "candidate evidence only",
+            "feature_source": "initial candidate evidence only",
+            "method": "identity check of initial evidence, no fitted classifier",
         },
         "certifying": (
             result.get("status") == "COMPLETED"
@@ -283,9 +299,17 @@ def main() -> int:
             and all(item["status"] == "COMPLETED" for item in receipts)
         ),
     }
-    output = root / "evidence" / "decisive-v1.2" / "solvability-reference.json"
+    # Evaluate the historical assertions only after the candidate has exited.
+    errors = _validate_solvability_reference(root, candidate_audit, document)
+    document["certifying"] = bool(
+        document["certifying"] and not errors
+        and all(value == len(ALL_CASE_IDS) for value in totals.values())
+        and all(item["response_digest"] is not None for item in receipts)
+    )
+    document["review_errors"] = errors
     output.parent.mkdir(parents=True, exist_ok=True)
-    output.write_text(json.dumps(document, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    with output.open("x", encoding="utf-8") as stream:
+        stream.write(json.dumps(document, indent=2, sort_keys=True) + "\n")
     print(json.dumps({"status": document["certifying"], "protocol": document["protocol_receipt"]}, sort_keys=True))
     return 0 if document["certifying"] else 2
 

@@ -192,7 +192,7 @@ def test_v12_completed_result_round_trip_requires_provenance_and_cleanup() -> No
         "episode_ids": "evaluator-only-random-per-run",
         "blockers": [],
         "protocol": {"version": "1.2-jsonl", "docker_isolated": True, "network_denied": True},
-        "runs": {case_id: {"prediction": prediction, "ledger": {}} for case_id in ALL_CASE_IDS},
+        "runs": {case_id: {"prediction": prediction, "ledger": ExperimentLedger().summary()} for case_id in ALL_CASE_IDS},
         "episode_count": 25,
         "mapping_digest": digest,
         "metrics": {name: metric for name in METRICS},
@@ -205,7 +205,7 @@ def test_v12_completed_result_round_trip_requires_provenance_and_cleanup() -> No
         "executor_capability_version": "radar-v12-executor-receipt-1",
         "platform_contract": {"os": "linux", "architecture": "x86_64", "runtime": "docker", "network": "none"},
         "isolation_verification": {"candidate_gold_hidden": True, "candidate_repository_hidden": True, "network_denied": True, "cleanup_verified": True},
-        "experiment_receipts": {case_id: {} for case_id in ALL_CASE_IDS},
+        "experiment_receipts": {case_id: ExperimentLedger().summary() for case_id in ALL_CASE_IDS},
         "predictions": {case_id: prediction for case_id in ALL_CASE_IDS},
         "source_provenance": {"suite": digest, "candidate_bundle": digest, "evaluator_bundle": digest, "runtime": digest, "artifact_catalog": digest, "baseline": digest},
         "cleanup_status": {"candidate_container": "VERIFIED", "experiment_containers": "VERIFIED", "preparation_volumes": "VERIFIED", "errors": []},
@@ -341,7 +341,9 @@ def test_v12_executor_call_observes_safety_pair_and_request_errors(monkeypatch: 
     result = executor("episode", {"capability": "rerun", "parameters": {}})
     assert result["status"] == "COMPLETED"
     assert result["evaluator_receipt"]["fresh"] is True
-    assert result["observation"]["useful"] is True
+    # A complete rerun with identical captures is fresh but shows no change.
+    assert result["evaluator_receipt"]["useful"] is False
+    assert result["observation"]["useful"] is False
     invalid = executor("episode", {"capability": "run_minimal_test", "parameters": {}})
     assert invalid["status"] == "INVALID_REQUEST"
     unsupported = executor("episode", {"capability": "change_dependency_version", "parameters": {}})

@@ -115,15 +115,26 @@
       "additionalProperties": false,
       "required": ["executable_causal_safety", "historical_attribution_executability", "agentic_causal_investigation", "cross_repository_generalization", "product_implementation"],
       "properties": {
-        "executable_causal_safety": {"const": "VALIDATED_SMALL_N"},
-        "historical_attribution_executability": {"const": "VALIDATED_SMALL_N"},
-        "agentic_causal_investigation": {"const": "FAILED_DECISIVE_TEST"},
-        "cross_repository_generalization": {"const": "FAILED_DECISIVE_TEST"},
+        "executable_causal_safety": {"enum": ["VALIDATED_SMALL_N", "NOT_EVALUATED", "ABSTENTIONS_ONLY", "CLAIMS_OBSERVED"]},
+        "historical_attribution_executability": {"enum": ["VALIDATED_SMALL_N", "NOT_EVALUATED", "EXECUTED_SMALL_N"]},
+        "agentic_causal_investigation": {"enum": ["FAILED_DECISIVE_TEST", "NOT_EVALUATED", "REQUIRES_REVIEW"]},
+        "cross_repository_generalization": {"enum": ["FAILED_DECISIVE_TEST", "NOT_EVALUATED", "REQUIRES_REVIEW"]},
         "product_implementation": {"const": "BLOCKED"}
       }
     }
   },
   "$defs": {
+    "signed_difference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["value", "numerator", "denominator", "status"],
+      "properties": {
+        "value": {"type": ["number", "null"]},
+        "numerator": {"type": "integer", "minimum": -5, "maximum": 5},
+        "denominator": {"type": "integer", "minimum": 0},
+        "status": {"enum": ["evaluable", "not_evaluable"]}
+      }
+    },
     "metric": {
       "type": "object",
       "additionalProperties": false,
@@ -168,7 +179,7 @@
             "premature_owner_accusations": {"$ref": "#/$defs/metric"},
             "useful_experiment_rate": {"$ref": "#/$defs/metric"},
             "median_substantive_experiments": {"$ref": "#/$defs/metric"},
-            "advantage_over_naive_positive_resolution": {"$ref": "#/$defs/metric"}
+            "advantage_over_naive_positive_resolution": {"$ref": "#/$defs/signed_difference"}
           }
         }
       }

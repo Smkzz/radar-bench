@@ -1,5 +1,10 @@
 # Reproducibility contract
 
+> The release instructions below reproduce the historical distribution.
+> For corrected scoring and runtime behavior, follow the
+> [source replication instructions](CORRECTION.md#reproduction).
+
+
 Radar separates three gates:
 
 1. artifact reproducibility: another machine obtains the exact required inputs

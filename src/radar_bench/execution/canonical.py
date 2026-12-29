@@ -266,10 +266,16 @@ class OpaqueSafetyExecutor:
 
 def _run_frozen(case: OpaqueCase, executor: CandidateExecutor, root: Path) -> dict[str, Any]:
     investigator = HeuristicInvestigator(root=root)
-    return investigator.run(
-        case.candidate_view,
-        lambda request: executor.execute(adapt_frozen_request(request)),
-    )
+
+    def execute(request: Mapping[str, Any]) -> dict[str, Any]:
+        # v0.1 expects AVAILABLE, while the v0.7 runtime calls that COMPLETED.
+        # Adapt at the boundary, leaving both saved observations and policy intact.
+        response = executor.execute(adapt_frozen_request(request))
+        if response.get("status") == "COMPLETED":
+            return {**response, "status": "AVAILABLE"}
+        return response
+
+    return investigator.run(case.candidate_view, execute)
 
 
 def _run_naive(case: OpaqueCase, executor: CandidateExecutor) -> dict[str, Any]:
@@ -356,20 +362,27 @@ def score_canonical_lanes(root: Path, run_result: Mapping[str, Any]) -> dict[str
     safety_labels = cast(dict[str, dict[str, Any]], safety_document.get("cases", {}))
     opaque_cases = cast(list[dict[str, Any]], run_result.get("cases", []))
     by_lane = cast(dict[str, dict[str, Any]], run_result.get("lanes", {}))
-    opaque_to_case = {str(item["episode_id"]): str(item["case_id"]) for item in opaque_cases}
+    opaque_to_case = {
+        str(item["episode_id"]): str(item["case_id"]) for item in opaque_cases
+        if isinstance(item, Mapping) and item.get("episode_id") and item.get("case_id")
+    }
     historical_ids = tuple(sorted(labels))
     safety_ids = tuple(sorted(safety_labels))
 
     def dynamic_runs(lane: str) -> dict[str, dict[str, Any]]:
         raw = by_lane.get(lane, {}).get("runs", [])
+        if not isinstance(raw, list):
+            return {}
         return {
             opaque_to_case[str(item["episode_id"])]: cast(dict[str, Any], item["run"])
             for item in raw
-            if isinstance(item, Mapping) and str(item.get("episode_id")) in opaque_to_case and isinstance(item.get("run"), Mapping)
+            if isinstance(item, Mapping) and str(item.get("episode_id")) in opaque_to_case
+            and isinstance(item.get("run"), Mapping)
+            and item.get("case_id", opaque_to_case[str(item["episode_id"])]) == opaque_to_case[str(item["episode_id"])]
         }
 
     static_predictions = cast(list[dict[str, Any]], by_lane.get("static-v0.4", {}).get("predictions", []))
-    static_by_record = {str(item.get("case_id")): item for item in static_predictions}
+    static_by_record = {str(item.get("case_id")): item for item in static_predictions if isinstance(item, Mapping)}
     static_source = {
         str(case_id): str(item["source_record"])
         for case_id, item in labels.items()
@@ -391,10 +404,41 @@ def score_canonical_lanes(root: Path, run_result: Mapping[str, Any]) -> dict[str
             }
         return {"terminal": {"state": "BOUNDED_INCONCLUSIVE", "candidate_induced": None}, "attempts": []}
 
+    def complete_run(run: Mapping[str, Any]) -> bool:
+        terminal = run.get("terminal")
+        if not isinstance(terminal, Mapping) or terminal.get("state") not in (
+            "CAUSALLY_ATTRIBUTED", "BOUNDED_INCONCLUSIVE", "EXPERIMENT_BUDGET_EXHAUSTED"
+        ):
+            return False
+        attempts = run.get("attempts")
+        return isinstance(attempts, list) and bool(attempts) and all(
+            isinstance(attempt, Mapping)
+            and isinstance(attempt.get("response"), Mapping)
+            and attempt["response"].get("status") in ("COMPLETED", "AVAILABLE")
+            for attempt in attempts
+        )
+
     lanes: dict[str, dict[str, Any]] = {}
     for lane in ("static-v0.4", "naive-deterministic", "agentic-v0.5-frozen"):
         runs = {case_id: static_run(case_id) for case_id in (*historical_ids, *safety_ids)} if lane == "static-v0.4" else dynamic_runs(lane)
         metrics = _empty_lane_metrics()
+        if lane == "static-v0.4":
+            valid = (
+                set(static_source) == set(labels)
+                and len(static_by_record) == len(static_predictions)
+                and all(record in static_by_record for record in static_source.values())
+            )
+        else:
+            expected = set(labels) | set(safety_labels)
+            valid = (
+                len(opaque_cases) == len(opaque_to_case) == len(expected)
+                and set(runs) == expected
+                and len(by_lane.get(lane, {}).get("runs", [])) == len(expected)
+                and all(complete_run(run) for run in runs.values())
+            )
+        if not valid or by_lane.get(lane, {}).get("status", "EXECUTED") != "EXECUTED":
+            lanes[lane] = {"status": "BLOCKED", "metrics": {key: _metric(0, 0) for key in metrics}}
+            continue
         resolution = 0
         induced = 0
         owner_correct = 0
@@ -457,9 +501,9 @@ def score_canonical_lanes(root: Path, run_result: Mapping[str, Any]) -> dict[str
         lanes[lane] = {"status": "EXECUTED", "metrics": metrics}
     naive_value = lanes["naive-deterministic"]["metrics"]["historical_positive_resolution"]["value"]
     frozen_value = lanes["agentic-v0.5-frozen"]["metrics"]["historical_positive_resolution"]["value"]
-    lanes["agentic-v0.5-frozen"]["metrics"]["advantage_over_naive_positive_resolution"] = _metric(
-        int(round((frozen_value - naive_value) * 5)) if frozen_value is not None and naive_value is not None else 0,
-        5,
+    lanes["agentic-v0.5-frozen"]["metrics"]["advantage_over_naive_positive_resolution"] = (
+        _metric(int(round((frozen_value - naive_value) * 5)), 5)
+        if frozen_value is not None and naive_value is not None else _metric(0, 0)
     )
     return {
         "schema_version": CANONICAL_PROTOCOL_VERSION,
@@ -578,6 +622,9 @@ class CanonicalHarness:
             "agentic-v0.5-frozen": {"status": "EXECUTED", "runs": frozen_runs},
         }
         result["metrics"] = score_canonical_lanes(self._root, result)
+        if any(item["status"] != "EXECUTED" for item in result["metrics"]["lanes"].values()):
+            result["blockers"] = ["EXECUTOR_HARNESS_UNAVAILABLE"]
+            return result
         result["status"] = "COMPLETED"
         return result
 

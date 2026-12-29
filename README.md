@@ -6,6 +6,13 @@
 [![Code license: Apache-2.0](https://img.shields.io/badge/code-Apache--2.0-blue)](LICENSE)
 [![Data license: CC BY 4.0](https://img.shields.io/badge/data-CC%20BY%204.0-blue)](DATA_LICENSE.md)
 
+> **[Correction to the research findings](docs/CORRECTION.md) · 29 December 2026**
+> The historical investigator identified **0/4** components. Its adapters supplied
+> no supported component, so 20/20 abstentions provide no evidence of selective
+> attribution. The [public notice](https://github.com/Smkzz/radar-bench/issues/24)
+> also covers the v1.2 request-counting bug. Use this checkout for the fixes.
+> Historical release downloads remain unchanged.
+
 **An executable benchmark for reproducible software failure attribution.**
 Radar Bench tests whether an investigator can distinguish a failure caused by a
 proposed change from a dependency, packaging, platform, resolver,
@@ -48,8 +55,11 @@ different artifacts and intentionally do not have to match.
 
 `radar-bench list-suites` reports package and suite-contract versions separately.
 The v1.2 protocol adds opaque per-run episode IDs, fail-closed external JSONL
-input, fresh experiment accounting, and candidate/evaluator separation. It does
-not change the cases, labels, gold, scoring, or frozen baseline behavior.
+input, fresh experiment accounting, and candidate/evaluator separation.
+The underlying cases are shared. Compared with decisive-v1.1, decisive-v1.2
+changes label semantics, eligible owners and scoring denominators. The
+v1.1.1 package release preserves the v1.1.0 package's suite contract.
+See [Scoring](docs/SCORING.md) for the differences.
 Documentation improvements on `main` do not rewrite published tags or assets.
 Use the exact tag and matching release assets for scientific reproduction.
 
@@ -137,10 +147,11 @@ command → result file → verification path without claiming a scientific run.
 
 ## Run a full evaluation
 
-Use a disposable Linux/x86-64 machine or VM with Docker. Prepare the exact
-release source checkout and verified evaluator asset as described in
-[docs/QUICKSTART.md](docs/QUICKSTART.md), then run from that checkout with the
-matching wheel installed. A wheel-only installation cannot provide the
+Use a disposable Linux/x86-64 machine or VM with Docker. For the corrected
+evaluation, install this source checkout with `python -m pip install --no-deps .`
+and run from it. Follow the [quickstart](docs/QUICKSTART.md) to prepare external
+inputs. The corrected CLI budgets 1,800 seconds across all candidate requests.
+Use `--candidate-timeout-seconds` to override it. A wheel-only installation cannot provide the
 source-side solvability evidence needed for a full run.
 
 Supply your own digest-pinned candidate image implementing the
@@ -212,18 +223,16 @@ limitation. See [the threat model](docs/THREAT_MODEL.md).
 
 ## Research result and limitations
 
-The released v1.1 package line preserves these conclusions:
-
-```text
-EXECUTABLE_CAUSAL_SAFETY = VALIDATED_SMALL_N
-HISTORICAL_ATTRIBUTION_EXECUTABILITY = VALIDATED_SMALL_N
-AGENTIC_CAUSAL_INVESTIGATION = FAILED_VALIDATION
-CROSS_REPOSITORY_ATTRIBUTION_PRODUCT = TERMINATED
-AUTONOMOUS_ATTRIBUTION_MVP = DO_NOT_BUILD
-```
-
-These are small-sample research results, not population estimates or product
-accuracy claims. The suite is concentrated in Python/pandas, has limited
+The earlier statement that the experiment validated causal safety is
+withdrawn. The original product decision stands
+(`AUTONOMOUS_ATTRIBUTION_MVP = DO_NOT_BUILD`). In decisive-v1.1
+the deterministic investigator requires a supported component from its adapter,
+which supplies none. All attribution attempts therefore end without a claim.
+The investigator earned one point by withholding a claim on A03 and identified
+zero of the other four components. Its 20/20 safety score alone cannot
+establish selective attribution ability. The different v1.2 canonical receipt
+records a candidate that abstained throughout and requested no experiments.
+The suite is concentrated in Python/pandas, has limited
 cross-repository coverage, uses constructed safety cases, exposes public gold,
 and has no hidden tests. Do not generalize it to other ecosystems or production
 triage without separate validation. The benchmark does not provide automatic
