@@ -1,5 +1,6 @@
 # Annual type-checking comparisons
 
+See the [measured results](../docs/CALENDAR_RESULTS.md).
 Read the [prior plan](PROTOCOL.md) for what this study measures. npm
 publication dates select the year-end compiler and library versions. There
 was no search for a window with a particular outcome. The 792 timestamp
