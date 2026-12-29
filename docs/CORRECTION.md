@@ -131,6 +131,15 @@ distinctions supersede stronger statements in the frozen provenance.
   A crash supports a version association. It cannot locate a specific change
   or determine who should repair it.
 
+### New follow-up evidence
+
+In a [separate neighboring-release check](HISTORICAL_RESULTS.md), the next
+stable release cleared A02, A04 and A05 on these fixtures. A01 and A03
+persisted. The A03 difference concerned a serialized representation. A04
+retained the requested row values across all tested versions. This evidence
+was collected retrospectively and cannot change what was known at the
+original cutoff dates.
+
 ## Reproduction
 
 [Published receipts](../evidence/correction-2026/README.md) · [Independent recount](../evidence/correction-2026/recount.json)
