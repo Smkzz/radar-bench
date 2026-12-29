@@ -57,7 +57,9 @@ def test(folder, key, dependencies, prepare):
 
 def schedule(seed, key, n):
     order = list(itertools.product(range(n), range(5)))
-    random.Random(f"release/{key}/{seed}").shuffle(order)
+    # The acquisition order must be exactly reproducible from the study seed.
+    rng = random.Random(f"release/{key}/{seed}")  # nosec B311 - fixed trial order
+    rng.shuffle(order)
     return order
 
 
