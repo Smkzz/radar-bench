@@ -7,7 +7,7 @@ from collections import Counter
 import json
 from pathlib import Path
 import shutil
-import subprocess
+import subprocess  # nosec B404 - isolated local rescore with this interpreter
 import sys
 import tempfile
 
@@ -43,9 +43,12 @@ def frozen_check(main):
             "from radar_v2.analysis import verify; from pathlib import Path; import sys; "
             "print(verify(Path(sys.argv[1])))"
         )
-        result = subprocess.run(
+        # The result directory is a separate argument to the fixed program.
+        # Only the checkout supplies modules, never the evidence ZIP.
+        result = subprocess.run(  # nosec B603 - fixed Python program and shell disabled
             [sys.executable, "-B", "-S", "-E", "-c", cmd, str(main.resolve())],
             cwd=tmp,
+            shell=False,
             stdin=subprocess.DEVNULL,
             capture_output=True,
             text=True,
