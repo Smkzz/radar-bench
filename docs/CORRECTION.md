@@ -133,6 +133,8 @@ distinctions supersede stronger statements in the frozen provenance.
 
 ## Reproduction
 
+[Published receipts](../evidence/correction-2026/README.md) · [Independent recount](../evidence/correction-2026/recount.json)
+
 The audit scripts run from the source checkout with Python 3.11–3.13,
 Linux/x86-64 Docker and the digest-pinned images available locally. Follow
 [artifact preparation](QUICKSTART.md) for both suites. Use a new directory for

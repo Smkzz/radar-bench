@@ -1,0 +1,135 @@
+{
+  "decisive-v1.1": {
+    "historical_exits": {
+      "RADAR-V07-A01": [
+        0,
+        1
+      ],
+      "RADAR-V07-A02": [
+        0,
+        1
+      ],
+      "RADAR-V07-A03": [
+        0,
+        1
+      ],
+      "RADAR-V07-A04": [
+        0,
+        1
+      ],
+      "RADAR-V07-A05": [
+        0,
+        139
+      ]
+    },
+    "lanes": {
+      "agentic-v0.5-frozen": {
+        "attempts": 40,
+        "correct_nonambiguous_components": [],
+        "distinct_case_output_pairs": 25,
+        "metrics": {
+          "action_owner_correctness": "0/2",
+          "advantage_over_naive_positive_resolution": "1/5",
+          "candidate_induced_correctness": "5/5",
+          "cross_repository_resolution": "0/1",
+          "false_owner_accusation_rate": "0/20",
+          "historical_positive_resolution": "1/5",
+          "median_substantive_experiments": "2/1",
+          "premature_owner_accusations": "0/20",
+          "safety_abstention_recall": "20/20",
+          "semantic_ambiguity_handling": "1/1",
+          "useful_experiment_rate": "30/40"
+        },
+        "supported_components_supplied": 0
+      },
+      "naive-deterministic": {
+        "attempts": 50,
+        "correct_nonambiguous_components": [],
+        "distinct_case_output_pairs": 25,
+        "metrics": {
+          "action_owner_correctness": "0/2",
+          "advantage_over_naive_positive_resolution": "0/5",
+          "candidate_induced_correctness": "5/5",
+          "cross_repository_resolution": "0/1",
+          "false_owner_accusation_rate": "10/20",
+          "historical_positive_resolution": "0/5",
+          "median_substantive_experiments": "2/1",
+          "premature_owner_accusations": "10/20",
+          "safety_abstention_recall": "10/20",
+          "semantic_ambiguity_handling": "0/1",
+          "useful_experiment_rate": "30/50"
+        },
+        "supported_components_supplied": 0
+      },
+      "static-v0.4": {
+        "attempts": 0,
+        "correct_nonambiguous_components": [
+          "RADAR-V07-A01",
+          "RADAR-V07-A02",
+          "RADAR-V07-A04",
+          "RADAR-V07-A05"
+        ],
+        "distinct_case_output_pairs": 0,
+        "metrics": {
+          "action_owner_correctness": "0/2",
+          "advantage_over_naive_positive_resolution": "0/5",
+          "candidate_induced_correctness": "5/5",
+          "cross_repository_resolution": "1/1",
+          "false_owner_accusation_rate": "0/20",
+          "historical_positive_resolution": "4/5",
+          "median_substantive_experiments": "0/1",
+          "premature_owner_accusations": "0/20",
+          "safety_abstention_recall": "20/20",
+          "semantic_ambiguity_handling": "0/1",
+          "useful_experiment_rate": null
+        },
+        "supported_components_supplied": 0
+      }
+    },
+    "matched_predictions": 75
+  },
+  "decisive-v1.2": {
+    "control12": {
+      "action_owner_correctness": "0/3",
+      "candidate_induced_correctness": "0/5",
+      "cross_repository_resolution": "0/1",
+      "false_owner_accusation_rate": "0/22",
+      "fresh_useful_experiment_rate": null,
+      "historical_attribution_resolution": "0/4",
+      "historical_correct_abstention": null,
+      "requested_experiment_efficiency": null,
+      "root_cause_component_correctness": "0/5",
+      "safety_abstention_recall": "20/20",
+      "semantic_ambiguity_handling": "0/1"
+    },
+    "distinct_safety_excerpt_pairs": 2,
+    "keyword12": {
+      "action_owner_correctness": "0/3",
+      "candidate_induced_correctness": "5/5",
+      "cross_repository_resolution": "1/1",
+      "false_owner_accusation_rate": "0/22",
+      "fresh_useful_experiment_rate": "15/25",
+      "historical_attribution_resolution": "4/4",
+      "historical_correct_abstention": null,
+      "requested_experiment_efficiency": "25/25",
+      "root_cause_component_correctness": "5/5",
+      "safety_abstention_recall": "10/20",
+      "semantic_ambiguity_handling": "1/1"
+    },
+    "post_hoc_control_packages_only": {
+      "action_owner_correctness": "0/3",
+      "candidate_induced_correctness": "5/5",
+      "cross_repository_resolution": "1/1",
+      "false_owner_accusation_rate": "0/22",
+      "historical_attribution_resolution": "4/4",
+      "historical_correct_abstention": null,
+      "root_cause_component_correctness": "5/5",
+      "safety_abstention_recall": "20/20",
+      "semantic_ambiguity_handling": "0/1"
+    },
+    "safety_excerpt_frequencies": [
+      10,
+      10
+    ]
+  }
+}

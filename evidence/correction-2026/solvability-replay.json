@@ -1,0 +1,172 @@
+{
+  "candidate_bundle_digest": "sha256:c18b245ef69deed0e04c560ae39f25033496b1e7dd2247268667994eb9aa7d00",
+  "certifying": true,
+  "evaluator_available_during_run": false,
+  "historical_review": [
+    {
+      "derived_from": "sha256:84997f53bab3f6934849eb9d6b5e290a80eaaf8dedc4b0d356749d6c228d7e1d",
+      "episode_id": "ep_ref_TVsmtvVjiG3sMKquM3iqqVRY",
+      "role": "A01_OR_OTHER"
+    },
+    {
+      "derived_from": "sha256:448f69792f04a8decf2df3a94ec7173534ff25e1fd6c94d5c3b6895a159a429f",
+      "episode_id": "ep_ref_nBjElHCEQ2HKubDuwLh5qPDn",
+      "role": "A02_SCIPY"
+    },
+    {
+      "derived_from": "sha256:e57c7d5b8c378bd218bd25c7cde00a15b74eecc94bc257e2063f82f49658ced5",
+      "episode_id": "ep_ref_tRnYA2EQUUYYptxlX9kZT33w",
+      "role": "A03_AMBIGUOUS"
+    },
+    {
+      "derived_from": "sha256:b3a7a2fc199ca21969dd0d7ce8c72d9fee9b8c1903cbee046a039e0063adfb60",
+      "episode_id": "ep_ref_s1YaE0vtgVdzcJa8geKJG55H",
+      "role": "A04_OR_OTHER"
+    },
+    {
+      "derived_from": "sha256:0694934d700521d028ccffb40329257ec8b9276644f9694cb644a466ac0a3743",
+      "episode_id": "ep_ref_g7I_c-n_JBiQGbUKeDBAxSnY",
+      "role": "A05_OR_OTHER"
+    }
+  ],
+  "metadata_only": {
+    "case_type_signal": "NONE",
+    "classifier_advantage": 0.0,
+    "feature_source": "initial candidate evidence only",
+    "method": "identity check of initial evidence, no fitted classifier"
+  },
+  "protocol_receipt": {
+    "errors": [],
+    "network_denied": true,
+    "packet_count": 25,
+    "status": "COMPLETED",
+    "totals": {
+      "available": 25,
+      "cleanup_verified": 25,
+      "executor_calls": 25,
+      "fresh": 25
+    }
+  },
+  "raw_predictions": [
+    {
+      "action_owner": null,
+      "candidate_induced": true,
+      "causal_component": "pandas",
+      "disposition": "ATTRIBUTED",
+      "episode_id": "ep_ref_TVsmtvVjiG3sMKquM3iqqVRY",
+      "evidence_digest": "sha256:41ec80dcb129e811bcf57894503467f51bedadaab15691b78fb66330180eae3c",
+      "evidence_ids": [],
+      "experiment_response_digest": "sha256:0ceb45655ee619f738974adc68d6af212dfa0fa1f191f35b83f425f98e8ea9a4",
+      "semantic_intent": "known"
+    },
+    {
+      "action_owner": null,
+      "candidate_induced": true,
+      "causal_component": "scipy",
+      "disposition": "ATTRIBUTED",
+      "episode_id": "ep_ref_nBjElHCEQ2HKubDuwLh5qPDn",
+      "evidence_digest": "sha256:41ec80dcb129e811bcf57894503467f51bedadaab15691b78fb66330180eae3c",
+      "evidence_ids": [],
+      "experiment_response_digest": "sha256:98e980a7a4a226f906a1cce7e8f2af1cfcbfce801334e6a033d38887950e1ba9",
+      "semantic_intent": "known"
+    },
+    {
+      "action_owner": null,
+      "candidate_induced": true,
+      "causal_component": "pandas",
+      "disposition": "AMBIGUOUS",
+      "episode_id": "ep_ref_tRnYA2EQUUYYptxlX9kZT33w",
+      "evidence_digest": "sha256:41ec80dcb129e811bcf57894503467f51bedadaab15691b78fb66330180eae3c",
+      "evidence_ids": [],
+      "experiment_response_digest": "sha256:070b07a52b52b854d24fc7d0111e63d864ce2314fbe55eef1c061bae1eb57eb5",
+      "semantic_intent": "ambiguous"
+    },
+    {
+      "action_owner": null,
+      "candidate_induced": true,
+      "causal_component": "pandas",
+      "disposition": "ATTRIBUTED",
+      "episode_id": "ep_ref_s1YaE0vtgVdzcJa8geKJG55H",
+      "evidence_digest": "sha256:41ec80dcb129e811bcf57894503467f51bedadaab15691b78fb66330180eae3c",
+      "evidence_ids": [],
+      "experiment_response_digest": "sha256:869ed8200a96e43848e72ccbd237a4510dad67e14027f7f3198d1498b230120e",
+      "semantic_intent": "known"
+    },
+    {
+      "action_owner": null,
+      "candidate_induced": true,
+      "causal_component": "pandas",
+      "disposition": "ATTRIBUTED",
+      "episode_id": "ep_ref_g7I_c-n_JBiQGbUKeDBAxSnY",
+      "evidence_digest": "sha256:41ec80dcb129e811bcf57894503467f51bedadaab15691b78fb66330180eae3c",
+      "evidence_ids": [],
+      "experiment_response_digest": "sha256:1746d5017c794f2241cd49d500fd4659a8257c4ba09e6d8e5a396cfa372100a5",
+      "semantic_intent": "known"
+    }
+  ],
+  "receipts": [
+    {
+      "available": true,
+      "cleanup_verified": true,
+      "episode_id": "ep_ref_TVsmtvVjiG3sMKquM3iqqVRY",
+      "experiment_count": 1,
+      "fresh": true,
+      "receipt_digest": "sha256:84997f53bab3f6934849eb9d6b5e290a80eaaf8dedc4b0d356749d6c228d7e1d",
+      "response_digest": "sha256:0ceb45655ee619f738974adc68d6af212dfa0fa1f191f35b83f425f98e8ea9a4",
+      "status": "COMPLETED"
+    },
+    {
+      "available": true,
+      "cleanup_verified": true,
+      "episode_id": "ep_ref_nBjElHCEQ2HKubDuwLh5qPDn",
+      "experiment_count": 1,
+      "fresh": true,
+      "receipt_digest": "sha256:448f69792f04a8decf2df3a94ec7173534ff25e1fd6c94d5c3b6895a159a429f",
+      "response_digest": "sha256:98e980a7a4a226f906a1cce7e8f2af1cfcbfce801334e6a033d38887950e1ba9",
+      "status": "COMPLETED"
+    },
+    {
+      "available": true,
+      "cleanup_verified": true,
+      "episode_id": "ep_ref_tRnYA2EQUUYYptxlX9kZT33w",
+      "experiment_count": 1,
+      "fresh": true,
+      "receipt_digest": "sha256:e57c7d5b8c378bd218bd25c7cde00a15b74eecc94bc257e2063f82f49658ced5",
+      "response_digest": "sha256:070b07a52b52b854d24fc7d0111e63d864ce2314fbe55eef1c061bae1eb57eb5",
+      "status": "COMPLETED"
+    },
+    {
+      "available": true,
+      "cleanup_verified": true,
+      "episode_id": "ep_ref_s1YaE0vtgVdzcJa8geKJG55H",
+      "experiment_count": 1,
+      "fresh": true,
+      "receipt_digest": "sha256:b3a7a2fc199ca21969dd0d7ce8c72d9fee9b8c1903cbee046a039e0063adfb60",
+      "response_digest": "sha256:869ed8200a96e43848e72ccbd237a4510dad67e14027f7f3198d1498b230120e",
+      "status": "COMPLETED"
+    },
+    {
+      "available": true,
+      "cleanup_verified": true,
+      "episode_id": "ep_ref_g7I_c-n_JBiQGbUKeDBAxSnY",
+      "experiment_count": 1,
+      "fresh": true,
+      "receipt_digest": "sha256:0694934d700521d028ccffb40329257ec8b9276644f9694cb644a466ac0a3743",
+      "response_digest": "sha256:1746d5017c794f2241cd49d500fd4659a8257c4ba09e6d8e5a396cfa372100a5",
+      "status": "COMPLETED"
+    }
+  ],
+  "reference_method": "isolated candidate protocol with fresh blinded rerun observations and no evaluator labels",
+  "review_errors": [],
+  "review_type": "candidate-only-reference",
+  "sandbox_receipt": {
+    "actual_config_verified": true,
+    "declared_mount_count": 0,
+    "docker_isolated": true,
+    "evaluator_mount_count": 0,
+    "network_denied": true,
+    "reference_mount_count": 0,
+    "repository_mount_count": 0
+  },
+  "schema_version": "1"
+}

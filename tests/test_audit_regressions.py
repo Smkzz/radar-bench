@@ -409,3 +409,28 @@ def test_v12_unfinished_run_yields_no_credit(
     assert (
         result["status"] == "BLOCKED" and result["blockers"] and "metrics" not in result
     )
+
+
+def test_public_replications_are_consistent_with_their_observations() -> None:
+    from scripts.replication.check import check11, check12
+    import hashlib
+
+    folder = ROOT / "evidence/correction-2026"
+    for line in (folder / "SHA256SUMS").read_text().splitlines():
+        checksum, name = line.split()
+        assert hashlib.sha256((folder / name).read_bytes()).hexdigest() == checksum
+    recount = read("evidence/correction-2026/recount.json")
+    assert check11(folder) == recount["decisive-v1.1"]
+    assert check12(folder) == recount["decisive-v1.2"]
+    result_contract.validate_result_document(
+        read("evidence/correction-2026/replay11.json"), ROOT
+    )
+    for name in ("control12", "keyword12"):
+        assert not v12.validate_v12_result_document(
+            read(f"evidence/correction-2026/{name}.json"), ROOT
+        )
+    assert not v12._validate_solvability_reference(
+        ROOT,
+        v12.candidate_bundle_audit(ROOT),
+        read("evidence/correction-2026/solvability-replay.json"),
+    )
