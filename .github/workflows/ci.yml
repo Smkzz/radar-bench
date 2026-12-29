@@ -68,6 +68,14 @@ jobs:
         with:
           python-version: "3.13"
           cache: pip
+      - name: Recompute published evidence offline
+        run: |
+          (cd evidence/correction-2026 && sha256sum --check SHA256SUMS)
+          python -S -m scripts.replication.check evidence/correction-2026 > "$RUNNER_TEMP/legacy-counts.json"
+          cmp evidence/correction-2026/recount.json "$RUNNER_TEMP/legacy-counts.json"
+          python -S -m scripts.replication.records verify
+          python -S -m scripts.replication.overlap > "$RUNNER_TEMP/model-overlap.json"
+          python -S -m scripts.check_research_tables
       - name: Install locked build dependencies
         run: python -m pip install -r requirements-dev.lock
       - name: Validate canonical suite and reference contract

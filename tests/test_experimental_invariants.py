@@ -273,3 +273,24 @@ def test_minimum_query_cost_depends_on_the_decision_problem():
     assert result["open_three_way"]["total"] == 524
     assert result["open_stable"]["total"] == 862
     assert result["open_stable"]["distribution"]["8"] >= 9
+
+
+def test_exact_vector_overlap_counts_displays_and_missing_positives():
+    from scripts.replication.overlap import partition
+
+    rows = [(0, "A", w, b) for w, b in (("w00", False), ("w01", True), ("w08", True))]
+    single = (0,) * 4 + (5,) * 4
+    noise = (2,) * 8
+    features = [single, single, noise]
+    methods = {"example": ["x", "x", "y"]}
+    out = partition(rows, features, methods, {single: "x"})
+    assert out["in_fit"]["correct"] == {"example": 2}
+    assert out["in_fit"]["correct_distinct"] == {"example": 1}
+    assert out["unseen"]["single_displays"] == 0
+    assert out["unseen"]["correct"] == {"example": 0}
+    out = partition(rows, features, methods, {})
+    assert out["unseen"]["single_displays"] == 2
+    with pytest.raises(files.Blocked, match="target changed"):
+        partition(rows, features, methods, {single: "y"})
+    with pytest.raises(files.Blocked, match="inconsistent count mapping"):
+        partition(rows, features, {"example": ["x", "unknown", "y"]}, {})

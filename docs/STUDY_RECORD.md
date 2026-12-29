@@ -26,6 +26,8 @@ the evidence.
 | [Maintenance results](https://github.com/Smkzz/radar-bench/blob/de1ee7a1a7ff40a126ecb28659d21fe9020c1372/docs/HISTORICAL_RESULTS.md) | Identified the first passing patch in both series, then checked the release notes against the historical evidence cutoffs. |
 | [Blocked intervention study and 2.1 amendment](https://github.com/Smkzz/radar-bench/blob/62b1c931e7f179496e1443f95247d50ea3fa0185/docs/MARKED_AMENDMENT.md) | After both sets of 2.0 observations, the integrity check identified a shared client assumption. The plan to preserve both presentation decks and change one call was published before generating the 2.0 report or collecting 2.1 trials. |
 | [Version 2.1 freeze](https://github.com/Smkzz/radar-bench/tree/abfff6d7cd9634f9be844e5040bdc33be36d47f7/radar_v2) | The legacy client requests the removed heading-ID feature explicitly. The eight-cell relations, scoring, training code and source package bytes are unchanged. J03 was acquired first under both seeds. |
+| [Calendar results and import options plan](https://github.com/Smkzz/radar-bench/blob/0d11bd442d44a14d37ab50f56cb5755217c6764e/docs/INTEROP_CHECK.md) and [implementation](https://github.com/Smkzz/radar-bench/blob/fdf397f6f0da13c6953089042437aa10c893f602/scripts/replication/interop.py) | After observing TS1259, specified a separate configuration test. Both options cleared the observed diagnostic. |
+| [Version 2.1 results](INTERVENTION_RESULTS.md) | Both acquisitions matched all 12,480 predicted exit codes. The full and adaptive arms tied on all core families. The separate recount had assumed a p-value of one for an empty sign test. Corrected that checker to expect an undefined result and tested all-tie, mixed and one-sided inputs. The primary implementation, scores, thresholds and trial records did not change. |
 
 These commits belong to the development history of [the intervention study](https://github.com/Smkzz/radar-bench/pull/26).
 The primary thresholds were fixed in the prospective 2.0 plan. The 2.1
@@ -53,3 +55,30 @@ the count classifier are different systems.
   Checksums detect differences relative to a recorded inventory. They
   cannot establish how an observation was originally obtained. None of
   these checks rules out every defect in a public benchmark.
+
+## Verification record
+
+For the corrected publication we restored both archives and recomputed
+the results using CPython 3.11.18, 3.12.14 and 3.13.5. The [sum check on
+3.11](../evidence/interventions-v2.0/README.md#python-version-note) concerns
+the blocked predecessor. All three produced the same decisions. Repeating
+the model fit used the same Linux machine and pinned CPU runtime. The
+[exact-input check](COUNT_MODEL_RESULTS.md) was added after observing
+the model results. It changes no score.
+
+The offline explorer reproduced all 64 groups of investigator counts in
+the primary table. A local headless Chromium check traversed the 31,824
+saved histories and compared 9,216 displayed model labels with the grid.
+The generated HTML matched a second build byte for byte. The separate
+[table check](../scripts/check_research_tables.py) reconciles nine paper
+tables against the stored measurements and the trivial withholding rule.
+
+The existing package coverage gate covers the installable source only.
+The source-only modules have a separate measurement. The ten research
+test modules exercised 2,394 of 4,545 executable Python statements and
+547 of 1,252 branch exits in `radar_v2`, `radar_transfer`, `radar_calendar`
+and `scripts/replication`. Adding local input validation, offline replay,
+recounts, analytical checks and explorer generation increased these to
+3,473 statements (76.41%) and 879 branch exits (70.21%). These figures
+exclude JavaScript and code in child containers. They measure exercised
+paths, not the probability that a result is correct.

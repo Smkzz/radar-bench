@@ -183,6 +183,8 @@ def learning(root):
 
 
 def build(root):
+    from scripts.replication import interop
+
     py = files.read(root / "paired" / "transfer.json")
     annual = files.read(root / "calendar" / "calendar.json")
     output = {
@@ -190,6 +192,7 @@ def build(root):
         "learning.csv": learning(root),
         "follow-up.csv": historical(root / "follow-up"),
         "maintenance.csv": historical(root / "patches", extended=True),
+        "interop.csv": interop.table(files.read(root / "interop" / "report.json")),
     }
     groups = {}
     if py["status"] == "FINITE_TRANSFER_ONLY":

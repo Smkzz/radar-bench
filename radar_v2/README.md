@@ -22,6 +22,23 @@ That failed study remains part of the record. Version 2.1 explicitly
 requests the deprecated feature. This rerun measures the repaired fixture
 after inspection of the original results.
 
+## Check the published study
+
+Read the [results and critical review](../docs/INTERVENTION_RESULTS.md) and
+the [evidence guide](../evidence/interventions-v2.1/README.md). To recompute
+all summaries from the stored observations and build a local explorer, use
+a clean checkout and a new filename.
+
+```bash
+python -m scripts.replication.records verify
+python -m scripts.replication.explorer radar-explorer.html
+```
+
+Open the HTML file locally to step through requests, compare decisions on
+both slot orders and inspect the classifier on all 256 stable tables.
+Both commands use the Python standard library. They do not download data,
+launch containers, collect fresh measurements or fit a model.
+
 ## Read one example
 
 Suppose 000 passes and 111 fails. The bits stand for the client, dependency
@@ -54,6 +71,8 @@ uses the same observations.
 | Replication | A second complete acquisition with different order and draws. The same families recur |
 | Secondary classifier | Pythia-14M sees only the eight counts. Synthetic training and a three-way decision. No text understanding, action selection or ownership test |
 | Paired releases | A separate 24-table exercise with an actual client package and an actual dependency in each combination. The tables overlap |
+| Calendar | Twelve adjacent-year TypeScript comparisons and twelve longer windows. The date rule permits no change in a library version |
+| Historical recovery | Five neighboring-release checks and two additional maintenance series. Later evidence cannot change earlier information cutoffs |
 
 The declared patterns and raw observations are checked separately. Intent,
 fault ownership and production repair routing are outside the target. An
@@ -100,10 +119,16 @@ failure record. To divide the same work into stages, substitute these
 commands for **run** and use a clean results directory.
 
 ```bash
+set -e
 for SEED in 271828 314159
 do
-  python -m radar_v2 acquire --inputs "$WORK/inputs" --results "$WORK/main" --seed "$SEED" --workers 2 || break
-  python -m radar_v2 replay --results "$WORK/main" --seed "$SEED" || break
+  python -m radar_v2 acquire --inputs "$WORK/inputs" --results "$WORK/main" --seed "$SEED" --workers 2
+done
+# For the published paired comparison only, restore the decks once before replay.
+python -m scripts.replication.previous decks "$WORK/main"
+for SEED in 271828 314159
+do
+  python -m radar_v2 replay --results "$WORK/main" --seed "$SEED"
 done
 python -m radar_v2 learn --model-dir "$WORK/model" --results "$WORK/main"
 python -m radar_v2 report --results "$WORK/main"
@@ -113,8 +138,11 @@ python -m radar_v2 verify --results "$WORK/main"
 **Acquisition** starts 6,240 workload processes per seed. The two versions
 are installed in separate directories in one container per family. The
 intervention worker never sees a reference answer. **Replay** uses the
-acquired vectors. It creates a new deck with randomized opaque IDs and
-presentation order, then uses that deck for all policies. The evaluator
+acquired vectors. By default the combined **run** command creates
+new opaque IDs and randomized presentation order. The staged example above
+instead reuses both 2.0 decks, as required for the published paired
+correction. Omit the **previous decks** line for a new randomization.
+All policies within a run use the same deck. The evaluator
 holds the design and scoring rules. An investigator receives only the
 public JSON messages. A later replay using that deck must match each
 history exactly. **Learning** fits all three seeds using synthetic examples
@@ -127,6 +155,16 @@ The treatment schedules, stochastic draws, model training and statistical
 seeds are fixed. New opaque IDs, order, timing, stderr digests and metadata
 statistics can vary on a fresh acquisition. A new measurement therefore
 need not be byte-identical to the stored study.
+
+To inspect the earlier failed run without collecting new observations,
+use the two offline commands below. The first is a successful verification
+only if it reproduces the original block. The second restores the original
+records in a new directory. Neither command changes a deck or a score.
+
+```bash
+python -m scripts.replication.previous verify
+python -m scripts.replication.records --public evidence/interventions-v2.0 extract "$WORK/blocked"
+```
 
 ## Replicate the separate experiments
 
@@ -158,6 +196,8 @@ measurements enters the primary gate.
 ```bash
 python -m radar_calendar.registry "$WORK/npm"
 python -m radar_calendar run "$WORK/inputs" "$WORK/npm" "$WORK/calendar" --workers 2
+python -m scripts.replication.interop run "$WORK/inputs" "$WORK/npm" "$WORK/calendar" "$WORK/interop"
+python -m scripts.replication.interop verify "$WORK/calendar" "$WORK/interop"
 python -m scripts.replication.follow_up fetch "$WORK/inputs"
 python -m scripts.replication.follow_up run "$WORK/inputs" "$WORK/follow-up"
 python -m scripts.replication.patches fetch "$WORK/inputs"
@@ -176,6 +216,8 @@ python -m scripts.replication.patches run "$WORK/inputs" "$WORK/follow-up" "$WOR
 - **FINITE_TRANSFER_ONLY** belongs to the separate paired-release analysis.
   It establishes repeatability of a finite table. Read the actual error
   counts before interpreting the methods.
+- **FINITE_CALENDAR_ONLY** applies to stable calendar measurements. Adjacent
+  and longer windows reuse configurations and include unchanged libraries.
 
 The source is public. Repeated templates, overlapping version pairs,
 scripted environments and a shared machine limit what can be inferred.

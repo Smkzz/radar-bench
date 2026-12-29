@@ -14,7 +14,7 @@ before interpreting the historical results.
 | Distribution | [Source checkout](radar_v2/README.md) with its own CLI, data, procedure and identifiers |
 | Unit | One 2 × 2 × 2 table of observed failure responses per workload and library. Five fresh processes per cell |
 | Primary sample | Eight purposefully selected release boundaries, split evenly between Python and JavaScript. Ten designed workloads and two challenges each |
-| Secondary evidence | Five previously exposed incidents, a compact classifier and a separate [paired-release study](radar_transfer/PROTOCOL.md) |
+| Secondary evidence | Five previously exposed incidents, a count classifier, [paired Python releases](docs/PAIRED_RESULTS.md) and [calendar-selected TypeScript checks](docs/CALENDAR_RESULTS.md) |
 | Target | Observed response patterns, selective naming of a component and routing under an explicit fictional agreement |
 | Evidence | One vector of five binary observations per requested cell. A separate agreement query can return no assignment |
 | Replication | Two acquisition orders and intermittent draw schedules. Paired slot swaps and card variants never count as additional incidents |
@@ -25,6 +25,25 @@ and [additional design checks](docs/INTERVENTION_SENSITIVITY.md). The reference
 investigators receive the relation vocabulary in advance. The full design is
 a positive control. A high score can arise from recognizing a small fixed
 set of signatures. See [the stopping bound](docs/SINGLE_TRIGGER.md).
+
+### Interpretation of the corrected run
+
+Status **CONTROLLED_DISCRIMINATION_ONLY**. The first implementation failed
+an integrity check. A [published amendment](docs/MARKED_AMENDMENT.md)
+changed one client call. Each fresh acquisition preserved the original
+presentation deck. Full and adaptive investigators both scored 480/480 on
+80 core workloads presented six ways. A fixed endpoint-constrained
+four-cell investigator scored 336/480. An exploratory unrestricted four
+also scored 480/480. In the separate 96 challenges, full and adaptive
+recognized 96 and zero unclassified cases respectively. Adaptive made
+24 unjustified single claims.
+
+Read the [critical review](docs/INTERVENTION_RESULTS.md), [replication
+records](evidence/interventions-v2.1/README.md) and [decision history](docs/STUDY_RECORD.md).
+Accuracy on these templates measures classification under a supplied
+vocabulary. A correct answer can come from incomplete evidence. Never
+combine scores from the three-way classifier, the full taxonomy and the
+historical attribution task.
 
 ## Current package suite
 

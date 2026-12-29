@@ -72,3 +72,25 @@ def test_original_cannot_be_substituted_for_corrected_data(monkeypatch):
     tables["first", "J01"]["rows"][0][3] = 99
     with pytest.raises(Blocked, match="unexplained original outcome"):
         previous.deviations(Path("first"), seed)
+
+
+@pytest.mark.parametrize("seed", [271828, 314159])
+def test_legacy_float_reproduction_requires_both_exact_endpoints(seed):
+    import math
+
+    from scripts.replication import legacy_numbers as numbers
+
+    differences = [1 - 0.7] * 8
+    # Match the nonconstant lower endpoint without reading research records.
+    differences[2] = 0.6 - 0.5
+    current = numbers.endpoints(differences, seed, sum)
+    expected = numbers.endpoints(differences, seed, math.fsum)
+    assert expected == [0.22500000000000003, 0.30000000000000004]
+    native = {"family_differences": differences, "bootstrap_95": current}
+    recorded = {"bootstrap_95": expected}
+    assert numbers.check_bootstrap(native, recorded, seed) == expected
+    changed = {"bootstrap_95": [math.nextafter(expected[0], 0), expected[1]]}
+    with pytest.raises(Blocked, match="archived bootstrap"):
+        numbers.check_bootstrap(native, changed, seed)
+    with pytest.raises(Blocked, match="native bootstrap"):
+        numbers.check_bootstrap(dict(native, bootstrap_95=[0.0, 0.3]), recorded, seed)

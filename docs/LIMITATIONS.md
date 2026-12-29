@@ -2,11 +2,16 @@
 
 ## Intervention study
 
-The [2.0 research suite](../radar_v2/README.md) varies a client, a dependency
+The [2.1 research suite](../radar_v2/README.md) varies a client, a dependency
 and a configuration. Its core workload definitions are repeated deliberately.
 The eight libraries do not provide eight independent tests of the taxonomy.
 Repeated trials test execution stability. Slot swaps and agreements test
 presentation invariance. Neither increases the number of mechanisms.
+
+The [original study](MARKED_AMENDMENT.md) failed its fixture check.
+The 2.1 repair was specified after seeing those outcomes, so it cannot
+recover blindness. The [classifier](COUNT_MODEL_RESULTS.md) saw both
+single-trigger signatures during fitting. There were no unseen positives.
 
 A sole trigger must change pass to fail in every tested stratum. A real bug
 can still matter if it manifests under only one configuration. A release

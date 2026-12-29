@@ -387,3 +387,26 @@ def test_independent_reason_for_every_control():
                 elif params["needs_resource"] and e:
                     expected = 44
                 assert code == expected
+
+
+@pytest.mark.parametrize(
+    ("counts", "p"),
+    [([0] * 8, None), ([0] * 5, None), ([18] * 8, 1 / 128), ([-6, 0, 6, 6, 6], 5 / 8)],
+)
+def test_independent_paired_sign_recount(counts, p):
+    def scores(xs):
+        return {
+            "family_scores": {k: {"exact": {"n": 30 + x}} for k, x in enumerate(xs)}
+        }
+
+    pair = analysis.paired([x / 60 for x in counts], 17)
+    assert pair["sign_test"]["p"] == p
+    study = {
+        "families": list(range(len(counts))),
+        "policies": {"full": scores(counts), "comparison": scores([0] * len(counts))},
+        "paired_full_minus": {"comparison": pair},
+    }
+    recount.check_paired(study, "comparison")
+    pair["sign_test"]["p"] = 1.0
+    with pytest.raises(ValueError, match="sign test"):
+        recount.check_paired(study, "comparison")

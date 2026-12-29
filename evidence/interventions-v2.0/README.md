@@ -59,3 +59,19 @@ and [process limits](process-limits.jsonl).
 
 The [2.1 correction](../../radar_v2/PROTOCOL.md) keeps both decks, the
 release pairs, labels and thresholds fixed and remeasures the entire panel.
+
+## Python version note
+
+The original report used Python 3.12. Python 3.11's floating-point sum
+gave 0.225 for the lower bootstrap endpoint of the full versus fixed-four
+comparison in each acquisition. The published value is
+0.22500000000000003. The two values differ by one representable step.
+[Python 3.12 changed how it sums floats](https://docs.python.org/3/library/functions.html#sum).
+We compared all fields. These two endpoints were the only differences.
+
+On Python 3.11, the [archive check](../../scripts/replication/legacy_numbers.py)
+replays all 10,000 resamples for the two comparisons with both native
+summation and math.fsum. It requires exact equality with the native
+recalculation and with the published endpoints respectively. Every
+other field must match exactly. On 3.12 and 3.13 the original verification
+runs directly. Neither archive nor the original scorer was edited.

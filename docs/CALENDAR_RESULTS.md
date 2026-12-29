@@ -92,7 +92,10 @@ configuration, both produced 49 diagnostic messages with code
 [TS1259](https://github.com/microsoft/TypeScript/blob/v5.9.3/src/compiler/diagnosticMessages.json#L834-L837)
 on Zod 4.3.4 with declaration checking enabled. This points to a setting
 outside the three tested switches. See the [post-hoc configuration
-check](INTEROP_CHECK.md).
+check](INTEROP_CHECK.md). Both import options cleared the errors with
+declaration checking still on. All 40 reference checks matched, and
+all 80 checks with an added option passed. The two options are related.
+The check did not run emitted JavaScript.
 
 Year-end selection avoided choosing versions for a known failure. The
 library list, programs and configuration are still judgments by the study

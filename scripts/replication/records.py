@@ -44,16 +44,16 @@ def audit_repetitions(path, *, original=False):
             continue
         detail = {}
         for seed in seeds:
-            original = path / first / f"run-{seed}"
+            initial_dir = path / first / f"run-{seed}"
             require(
-                len(list(original.iterdir())) == len(keys),
+                len(list(initial_dir.iterdir())) == len(keys),
                 "unexpected preliminary file",
             )
             for key in keys:
                 name = key + ".json"
-                initial = original / name
+                initial = initial_dir / name
                 if not initial.is_file():
-                    blocked = read(original / (key + ".blocked.json"))
+                    blocked = read(initial_dir / (key + ".blocked.json"))
                     require(
                         blocked["status"] == "BLOCKED"
                         and blocked["family"] == key
@@ -93,7 +93,7 @@ def audit_repetitions(path, *, original=False):
 
 
 def audit_files(root):
-    from scripts.replication import previous
+    from scripts.replication import interop, previous
 
     main = root / "main"
     paired = root / "paired"
@@ -102,6 +102,7 @@ def audit_files(root):
     status = analysis.verify(main)
     paired_status = transfer.report(paired, verify=True)
     calendar_status = annual.report(root / "calendar", verify=True)
+    settings = interop.verify(root / "calendar", root / "interop")
     follow_up.verify(root / "follow-up")
     patches.verify(root / "follow-up", root / "patches")
     require(
@@ -141,9 +142,11 @@ def audit_files(root):
         paired_correction=previous.verify(main),
         paired=paired_status,
         annual=calendar_status,
+        settings=settings["status"],
         release_checks=dict(
             paired=windows.python_pairs(paired),
             calendar=windows.typechecks(root / "calendar"),
+            extra_compiler_checks=settings["checks"],
             neighboring_trials=windows.historical(root / "follow-up"),
             extra_maintenance_trials=windows.historical(
                 root / "patches", extended=True

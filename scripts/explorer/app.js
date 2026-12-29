@@ -82,6 +82,7 @@ function navigate(id){
   if(id==='comparison')compare();
   if(id==='packages')packages();
   if(id==='classifier')model();
+  if(id==='correction')correction();
   window.scrollTo(0,0);
 }
 function trace(){
@@ -232,7 +233,57 @@ function earlierReleases(){
   html+='<p class="note">¹ A separate series added the remaining patches for A01 and A03 after the next stable release still showed the symptom. The repeated reference was identical. A03 distinguishes literal Python None from a missing value. A04 checks a warning after confirming the update. PyPI withdrew pandas 3.0.4. No version recommendation follows from these results.</p>';
   h('pairBody',html);
 }
+const failureKinds={'.':'Pass',L:'Library failure',C:'Calculation error',E:'Context failure',I:'Intermittent failure',S:'Crash'};
+function describeOutcome(bits){
+  const kinds=[...new Set(bits)];
+  return kinds.map(k=>failureKinds[k]+' × '+bits.split('').filter(s=>s===k).length).join(' · ');
+}
+function correction(){
+  const seed=value('changeSeed'), w=value('changeWork');
+  const original=data.blocked[seed], current=data.panels[seed].observed.J03;
+  const old=original.observations[w], fresh=current[w];
+  const exits=Object.keys(current).flatMap(k=>current[k].split('').map((code,i)=>[original.observations[k][i],code]));
+  const modified=exits.filter(([a,b])=>a!==b);
+  const binary=modified.filter(([a,b])=>(a==='.')!==(b==='.')).length;
+  const rows=[];
+  let changed=0, flips=0;
+  for(let i=0;i<8;i++){
+    const before=old.slice(i*5,i*5+5), after=fresh.slice(i*5,i*5+5);
+    const diff=after.split('').filter((v,j)=>v!==before[j]).length;
+    const pass=after.split('').filter((v,j)=>(v==='.')!==(before[j]==='.')).length;
+    changed+=diff;flips+=pass;
+    if(!diff&&value('detailMode')==='diff')continue;
+    const row=[cells[i],describeOutcome(before),describeOutcome(after),String(diff),String(pass)];
+    row.bold=diff>0;rows.push(row);
+  }
+  const rate=original.accuracy;
+  const scored=data.panels[seed].scores.compatibility.full.exact;
+  h('delta',ribbon('Observed process exits','Client · library · context')+
+    '<p class="hint">Each cell represents five processes. The default call was replaced only where the client required a heading ID. Zero selects the reference version or context.</p>'+
+    (rows.length?table(['Cell','2.0 outcome','2.1 outcome','Exit changes','Pass/fail changes'],rows):'<p class="note">No exits changed in this workload.</p>')+
+    '<p class="note">This workload had '+changed+' changed exits in 40 trials. Of these, '+flips+' switched between pass and fail.</p>'+
+    '<div class="callout"><h2>All marked workloads in this acquisition</h2><p>Of '+exits.length+' trials, '+binary+' switched from fail to pass. Another '+(modified.length-binary)+' still failed but reached a different check. No exit changed in the remaining twelve families.</p>'+
+    '<p>The full rule scored '+rate.n+'/'+rate.d+' on the original core panel. That score was blocked. The corrected run scored '+scored[0]+'/'+scored[1]+' against the same target patterns. This measures a designed control with the possible explanations supplied in advance.</p></div>');
+}
+function importSetting(){
+  const report=data.interop;
+  if(!['adjacent','longer'].includes(value('study'))||value('pair')!=='zod'||!report){h('importSetting','');return}
+  if(report.status!=='STABLE'){h('importSetting','<p>Follow-up compiler check blocked.</p>');return}
+  const grouped={};
+  for(const entry of report.conditions){
+    const ts=entry.compiler.replace('typescript-','').replace('.tgz','');
+    const z=entry.library.replace('zod-','').replace('.tgz','');
+    const r=grouped[ts+'|'+z]??={ts,z};
+    r[entry.mode]=entry.diagnostic_counts.join('–');
+  }
+  const rows=Object.values(grouped).map(x=>[x.ts,x.z,x.reference,x.allowSyntheticDefaultImports,x.esModuleInterop]);
+  h('importSetting','<details><summary>Can the 2024–2025 check pass without skipping declarations?</summary><p>We retested this Zod window after seeing compiler diagnostic 1259. The columns count errors per program under the reference settings, synthetic default imports, and module interoperability. Declaration checks stayed on.</p>'+
+     table(['TypeScript','Zod','Reference','Synthetic imports','Interoperability'],rows)+
+     '<p>Every cell repeated across ten trials. This check covers compile-time acceptance. There was no JavaScript execution.</p></details>');
+}
+
 function packages(){
+  importSetting();
   const study=selectedStudy();
   if(!study){earlierReleases();return}
   if(!study.cases){h('pairBody','<p>Panel blocked. The two acquisitions did not agree.</p>');return}
@@ -314,6 +365,9 @@ function start(){
   options('method',data.methods.map(k=>[k,names[k]]),'adaptive');
   options('seed',seeds);options('scoreSeed',seeds);options('flip',orders);options('pairFlip',orders);
   options('note',[[0,'X → 1, Y → 2'],[1,'X → 2, Y → 1'],[2,'Unavailable']]);
+  options('changeSeed',seeds);
+  options('changeWork',data.gold.map((label,i)=>[identifier(i),identifier(i)+' · '+(i===10?'Masked effect':i===11?'Competing causes':relation[label])]),'w03');
+  for(const id of ['changeSeed','changeWork','detailMode'])$(id).onchange=correction;
   options('cohort',[['compatibility','Primary · 8 libraries'],['historical','Historical · 5 incidents']]);
   options('scale',[['count','Counts'],['percent','Percentages']]);
   options('study',[['transfer','Python releases'],['adjacent','TypeScript · adjacent years'],['longer','TypeScript · longer windows'],['historical','Historical follow-up']]);

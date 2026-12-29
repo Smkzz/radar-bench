@@ -2,10 +2,18 @@
 
 ## Unreleased
 
-- Add [Radar Bench 2.0](radar_v2/README.md) as a source-only intervention
+- Add [Radar Bench 2.1](radar_v2/README.md) as a source-only intervention
   study. Separate the real release contrast from the constructed client,
   configuration, agreement and challenge design. Keep all package identifiers
   and original results intact.
+- Preserve [the failed 2.0 study](evidence/interventions-v2.0/README.md).
+  Rerun all 12,480 process trials after the [explicit heading option
+  amendment](docs/MARKED_AMENDMENT.md). Publish the [results and limits](docs/INTERVENTION_RESULTS.md),
+  [classifier comparison](docs/COUNT_MODEL_RESULTS.md) and [offline
+  explorer and replication records](evidence/interventions-v2.1/README.md).
+- Add [year-end TypeScript measurements](docs/CALENDAR_RESULTS.md), an
+  [import settings check](docs/INTEROP_CHECK.md) and [later versions
+  of the five historical cases](docs/HISTORICAL_RESULTS.md).
 - Add a [paired-release transfer check](radar_transfer/PROTOCOL.md) using
   two real released packages, an explicit warning policy and repeated
   acquisitions. Preserve the [blocked warning diagnostic](docs/TRANSFER_AMENDMENT.md).

@@ -49,3 +49,30 @@ are randomized across two library releases, three settings and five trials.
 python -m scripts.replication.interop run "$WORK/inputs" "$WORK/npm" "$WORK/calendar" "$WORK/interop"
 python -m scripts.replication.interop verify "$WORK/calendar" "$WORK/interop"
 ```
+
+## Results
+
+All 120 checks completed. Every reference matched the corresponding
+calendar observation on diagnostic counts and codes (40/40). Each entry
+in the [result table](../evidence/interventions-v2.1/interop.csv) below
+counts failures in five processes per acquisition. The second acquisition
+used a fresh installation on the same host.
+
+| TypeScript | Zod | Reference | Synthetic imports | Module interoperability |
+|---|---|---:|---:|---:|
+| 5.7.2 | 3.24.1 | 0/5 + 0/5 | 0/5 + 0/5 | 0/5 + 0/5 |
+| 5.7.2 | 4.3.4 | 5/5 + 5/5 | 0/5 + 0/5 | 0/5 + 0/5 |
+| 5.9.3 | 3.24.1 | 0/5 + 0/5 | 0/5 + 0/5 | 0/5 + 0/5 |
+| 5.9.3 | 4.3.4 | 5/5 + 5/5 | 0/5 + 0/5 | 0/5 + 0/5 |
+
+Each failing reference returned 49 TS1259 diagnostics in library declarations.
+Both options cleared all diagnostics on the tested programs with declaration
+checking still enabled. The separate type-error sentinel fired in all 120
+checks. The repeated errors refer to the same import pattern. They do
+not represent 49 independent regressions.
+
+This is a counterexample to treating the original three switches as an
+exhaustive list of interventions. A fourth setting can change a result
+without changing either package or skipping declaration checks. A team
+should check its loader, output and runtime behavior before adopting an
+option. These runs examined only TypeScript diagnostics.

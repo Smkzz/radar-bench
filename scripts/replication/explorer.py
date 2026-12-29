@@ -10,7 +10,7 @@ import tempfile
 from radar_v2 import design, policy, replay
 from radar_v2.acquire import SEEDS
 from radar_v2.files import read, require, sha
-from scripts.replication import alternatives, records, tables
+from scripts.replication import alternatives, previous, records, tables
 
 ASSETS = Path(__file__).resolve().parents[1] / "explorer"
 METHODS = (*policy.POLICIES, *alternatives.PANELS, "certificate")
@@ -43,6 +43,34 @@ def summary(value):
     }
 
 
+def observed(main, seed, key):
+    trials = read(main / f"run-{seed}" / (key + ".json"))["rows"]
+    table = {(w, c, i): EXITS[code] for w, c, i, code, *_ in trials}
+    require(len(table) == 480, "incomplete trial display")
+    return {
+        w: "".join(table[w, c, i] for c in design.CELLS for i in range(5))
+        for w in design.WORKLOADS
+    }
+
+
+def blocked():
+    with tempfile.TemporaryDirectory() as work:
+        source = Path(work) / "old"
+        records.restore(previous.PUBLIC, source)
+        main = source / "main"
+        report = read(main / "report.json")
+        require(report["status"] == previous.STATUS, "original integrity check")
+        return {
+            seed: dict(
+                observations=observed(main, seed, "J03"),
+                accuracy=report["acquisitions"][str(seed)]["compatibility"]["policies"][
+                    "full"
+                ]["metrics"]["exact"],
+            )
+            for seed in SEEDS
+        }
+
+
 def package(main, extra, review, seed, lookup, shared):
     part = str(seed)
     folder = main / f"replay-{seed}"
@@ -56,14 +84,7 @@ def package(main, extra, review, seed, lookup, shared):
         for flip in (False, True)
         for n in design.NOTES
     ]
-    signals = {}
-    for k in FAMILIES:
-        trials = read(main / f"run-{seed}" / (k + ".json"))["rows"]
-        table = {(w, c, i): EXITS[code] for w, c, i, code, *_ in trials}
-        signals[k] = {
-            w: "".join(table[(w, c, i)] for c in design.CELLS for i in range(5))
-            for w in design.WORKLOADS
-        }
+    signals = {k: observed(main, seed, k) for k in FAMILIES}
     histories = {}
     for key in METHODS:
         path = (
@@ -234,6 +255,8 @@ def data(root):
         report=sha(main / "report.json"),
         panels=panels,
         history=history,
+        blocked=blocked(),
+        interop=read(root / "interop" / "report.json"),
         families=FAMILIES,
         info=design.public_manifests(),
         gold=[v[0] for v in design.GOLD.values()],

@@ -19,36 +19,50 @@ and what evidence would justify routing the incident?
 
 ## Radar Bench 2.1 · research suite
 
-**The first intervention study is blocked.** Both acquisitions exposed
-a mistaken assumption about a default option. See the [failure record and
-2.1 correction plan](docs/MARKED_AMENDMENT.md).
+**Four carefully chosen tests matched the full eight on the designed
+cases.** Both identified all 80 core patterns across eight library
+families. The choice of cells matters. Requiring both deployment endpoints
+within a fixed four-test budget limited the original comparator to 56/80.
+In a separate exercise with real Python packages, the shorter unrestricted
+rule gave the correct three-way answer in 24/24 comparisons while predicting
+32 of the 96 unobserved configurations incorrectly.
 
 The [intervention study](radar_v2/README.md) runs each combination of
 three switches. Investigators choose which observations to request.
 An answer can identify a failure pattern without naming a sole component.
 A separate service agreement controls routing to a fictional desk.
 
+**What changed.** The [first study](evidence/interventions-v2.0/README.md)
+failed an integrity check. A client assumed a library option was on by
+default. We preserved both acquisitions, [specified one repair](docs/MARKED_AMENDMENT.md)
+and reran all 12,480 process trials. Both corrected acquisitions met the
+controlled checks. The benchmark cannot establish production accuracy or
+the identity of a responsible maintainer. The original decision to stop
+the product stands.
+
 | Question | Where to start |
 |---|---|
-| What did the study promise to test? | [Original plan](radar_v2/PROTOCOL-2.0.md), [revision](radar_v2/PROTOCOL.md) and [operating details](radar_v2/IMPLEMENTATION.md) |
+| What worked and what failed? | [Results and critical review](docs/INTERVENTION_RESULTS.md) and [evidence](evidence/interventions-v2.1/README.md) |
+| What did the study promise to test? | [Original plan](radar_v2/PROTOCOL-2.0.md), [revision](radar_v2/PROTOCOL.md) and [study record](docs/STUDY_RECORD.md) |
 | Could fewer experiments work? | [Fixed and adaptive designs](docs/INTERVENTION_SENSITIVITY.md) and [when to stop](docs/SINGLE_TRIGGER.md) |
-| Does it work on real package combinations? | [Paired-release protocol](radar_transfer/PROTOCOL.md) and [measurement amendment](docs/TRANSFER_AMENDMENT.md) |
+| Does it work on real releases? | [Paired Python packages](docs/PAIRED_RESULTS.md), [year-end TypeScript checks](docs/CALENDAR_RESULTS.md) and [historical recovery](docs/HISTORICAL_RESULTS.md) |
 | How can I evaluate my own investigator? | [JSONL interface and example](radar_v2/INTERFACE.md) |
 
-Use Python 3.11–3.13 from the repository root. The following commands need
-the standard library. See the [reproduction guide](radar_v2/README.md) for
-fresh measurements and model training.
+Use Python 3.11–3.13 from the repository root. These commands use the
+standard library. Open the resulting HTML locally to inspect individual
+decisions. Use a fresh output filename. See the [reproduction guide](radar_v2/README.md)
+for new measurements and model training.
 
 ```bash
 python -m radar_v2 describe
-python -m scripts.replication.design_bounds
+python -m scripts.replication.records verify
+python -m scripts.replication.explorer radar-explorer.html
 ```
 
 The eight primary release transitions are real. The surrounding workloads,
 contexts, agreements and intended patterns are constructed. Five historical
-incidents are reported separately. An additional study switches both the
-client package and its dependency across real releases. None of these panels
-is a random sample of production incidents. The design and gold are public.
+incidents are reported separately. None of the panels is a random sample
+of production incidents. The design and expected answers are public.
 There are no hidden tests.
 
 ## Legacy package and decisive suites
@@ -60,7 +74,7 @@ alongside any scores. The earlier label semantics and metrics differ across
 suites. An investigator that always abstains can avoid every false accusation.
 
 **Package release: 1.1.1. Current suite: decisive-v1.2.** These identifiers
-describe the distributed Python package. The 2.0 research suite runs from
+describe the distributed Python package. The 2.1 research suite runs from
 source as a separate module.
 
 | Identifier | Current value | Meaning |

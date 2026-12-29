@@ -5,7 +5,7 @@ The other two persisted. Both installations agreed on all 16 case-by-version
 combinations. These are direct measurements of the five **previously
 selected** operations, not a population estimate or a test of a new agent.
 
-[Prespecified neighboring comparisons](FOLLOW_UP.md) · [Failure counts by installation](../evidence/interventions-v2.0/follow-up.csv) · [Correction to historical evidence](CORRECTION.md)
+[Prespecified neighboring comparisons](FOLLOW_UP.md) · [Failure counts by installation](../evidence/interventions-v2.1/follow-up.csv) · [Correction to historical evidence](CORRECTION.md)
 
 | Case and check | Reference | Reported release | Next stable release | Did the symptom clear? |
 |---|---|---|---|---|
@@ -83,7 +83,7 @@ had already passed a control before the extension. A03 produced a nullable
 integer column with a pandas NA scalar on 1.4.0–1.4.1 and an object column
 with literal Python None on 1.4.2–1.4.4. Every tested release preserved 42
 and logical missingness. Both repeat references passed on all trials.
-[Inspect the maintenance measurements](../evidence/interventions-v2.0/maintenance.csv).
+[Inspect the maintenance measurements](../evidence/interventions-v2.1/maintenance.csv).
 
 ## What the upstream projects documented
 

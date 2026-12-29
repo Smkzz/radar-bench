@@ -6,7 +6,7 @@ of 96 unobserved configurations**. Another could achieve **22/24** without
 ever identifying a component. Neither score alone establishes an ability
 to diagnose a failure.
 
-[Protocol](../radar_transfer/PROTOCOL.md) · [Measured tables and predictions](../evidence/interventions-v2.0/paired-releases.csv) · [Recorded amendment](TRANSFER_AMENDMENT.md)
+[Protocol](../radar_transfer/PROTOCOL.md) · [Measured tables and predictions](../evidence/interventions-v2.1/paired-releases.csv) · [Recorded amendment](TRANSFER_AMENDMENT.md)
 
 ## What repeated
 

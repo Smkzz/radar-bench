@@ -15,6 +15,7 @@
 <nav aria-label="Explore the study">
   <button data-tab="trial">Investigation</button><button data-tab="comparison">Policy scores</button>
   <button data-tab="packages">Paired releases</button><button data-tab="classifier">Model test</button>
+  <button data-tab="correction">Correction</button>
 </nav>
 <div id="alert" role="status"></div>
 <main id="main">
@@ -75,6 +76,7 @@
       <label id="selectSlot">Library slot<select id="pairFlip"></select></label></div>
     <div class="filters pairfilters" id="pairfilters"><label>Package pair<select id="pair"></select></label><label>Operation or years<select id="operation"></select></label></div>
     <div id="pairBody"></div>
+    <div id="importSetting"></div>
   </section>
   <section id="classifier" hidden>
     <div class="kicker">04 &nbsp; / &nbsp; Exhaustive model check</div>
@@ -91,6 +93,23 @@
       <div class="decision" id="predict"></div>
     </div>
     <p class="note">The input is eight counts, each either zero or five here. Each model sees 960 synthetic training presentations. Only the three-way task is measured. This exercise cannot show language understanding or the ability to investigate an incident independently.</p>
+  </section>
+  <section id="correction" hidden>
+    <div class="kicker">05 &nbsp; / &nbsp; Rejected predecessor</div>
+    <h1>Why 95% was rejected.</h1>
+    <p class="lead">The original 2.0 study expected a heading ID from a default library call. Neither release supplied one. The corrected 2.1 client requests the removed option explicitly.</p>
+    <div class="filters slim">
+      <label>Acquisition<select id="changeSeed"></select></label>
+      <label>marked workload<select id="changeWork"></select></label>
+      <label>Cell details<select id="detailMode"><option value="all">All eight cells</option><option value="diff">Only changed exits</option></select></label>
+    </div>
+    <div id="delta"></div>
+    <p class="note">The same package bytes, trial order, draw seeds and randomized presentations were used in the correction. All other families were measured again. This repair followed inspection of the original results.</p>
+    <details><summary>What about the earlier investigator?</summary>
+       <p>In the historical 1.1 study, the frozen investigator identified 0 of 4 eligible components. Its one point came from withholding a claim in a disputed case. Neither adapter supplied the component field it required to make a positive claim. The 20 safety abstentions therefore tell us little about selectivity.</p>
+       <p>The keyword program in 1.2 made 25 fresh requests, 15 of which exposed a difference. Its original scorer omitted the counts. It identified four components but made ten false claims across 20 safety cases. A separate rule reading installation output alone matched all four targets.</p>
+       <p><a target="_blank" rel="noreferrer" href="https://github.com/Smkzz/radar-bench/issues/24">Read the public correction ↗</a></p>
+    </details>
   </section>
 </main>
 <footer><span>Offline evidence explorer &nbsp; / &nbsp; <a href="https://github.com/Smkzz/radar-bench" target="_blank" rel="noreferrer">Repository ↗</a></span><span id="fingerprint"></span></footer>

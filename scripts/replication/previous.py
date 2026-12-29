@@ -39,8 +39,14 @@ def frozen_check(main):
             "suite drift",
         )
         init.write_bytes(init.read_bytes().replace(SUITE.encode(), LEGACY.encode()))
+        # Supply the archive checker separately. The original source and
+        # report both remain byte-identical to their respective inventories.
+        shutil.copyfile(
+            Path(__file__).with_name("legacy_numbers.py"),
+            Path(tmp) / "legacy_numbers.py",
+        )
         cmd = (
-            "from radar_v2.analysis import verify; from pathlib import Path; import sys; "
+            "from legacy_numbers import verify; from pathlib import Path; import sys; "
             "print(verify(Path(sys.argv[1])))"
         )
         # The result directory is a separate argument to the fixed program.

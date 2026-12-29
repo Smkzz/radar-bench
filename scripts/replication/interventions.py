@@ -237,7 +237,8 @@ def check_paired(part, method):
             positive=pos,
             negative=neg,
             tied=len(families) - n,
-            p=min(1.0, 2 * tail / 2**n),
+            # With no non-ties the protocol leaves the test undefined.
+            p=min(1.0, 2 * tail / 2**n) if n else None,
         ),
         "sign test",
     )
