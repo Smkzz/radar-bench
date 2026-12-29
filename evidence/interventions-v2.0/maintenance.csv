@@ -1,0 +1,9 @@
+family,version,stable,failures_271828,failures_314159,trials_per_run,dtype,first_preserved,literal_none,missing,second_type
+A01,1.3.4,True,0,0,5,,,,,
+A01,2.1.2,True,5,5,5,,,,,
+A01,2.1.3,True,5,5,5,,,,,
+A01,2.1.4,True,0,0,5,,,,,
+A03,1.3.5,True,0,0,5,object,True,True,True,NoneType
+A03,1.4.2,True,0,0,5,object,True,True,True,NoneType
+A03,1.4.3,True,0,0,5,object,True,True,True,NoneType
+A03,1.4.4,True,0,0,5,object,True,True,True,NoneType

@@ -1,0 +1,7 @@
+{
+  "family": "T3",
+  "reason": "worker exited 1: Traceback (most recent call last):\n  File \"/runtime/worker.py\", line 120, in <module>\n    acquired = acquire(json.load(sys.stdin))\n  File \"/runtime/worker.py\", line 92, in acquire\n    check(\n  File \"/runtime/worker.py\", line 19, in check\n    raise RuntimeError(reason)\nRuntimeError: T3 (0, 0, 1, 0, 2) exit 1 \n  File \"/runtime/probe.py\", line 67, in render\n    out = env.from_string(\"{{ name | upper }}\").render(name=\"Sam\")\n  File \"/work/c0/jinja2/environment.py\", line 1090, in render\n    self.environment.handle_exception()\n  File \"/work/c0/jinja2/environment.py\", line 832, in handle_exception\n    reraise(*rewrite_traceback_stack(source=source))\n  File \"/work/c0/jinja2/_compat.py\", line 28, in reraise\n    raise value.with_traceback(tb)\n  File \"<template>\", line -1, in top-level template code\n  File \"/work/c0/jinja2/filters.py\", line 200, in do_upper\n    return soft_unicode(s).upper()\nSystemError: <built-in function soft_unicode> returned a result with an exception set\n\n",
+  "runtime": "1d7432e7bd9b28829051fcd8cbbe1e61981adb7a2b1b09b20c39b87f8e25b0ed",
+  "seed": 271828,
+  "status": "BLOCKED"
+}

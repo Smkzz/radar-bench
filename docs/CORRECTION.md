@@ -106,8 +106,9 @@ distinctions supersede stronger statements in the frozen provenance.
 - **A01** — [pandas #55137](https://github.com/pandas-dev/pandas/issues/55137).
   The [9 January 2024 comment](https://github.com/pandas-dev/pandas/issues/55137#issuecomment-1883059641)
   describes an error with an unidentified pickle after the 1 January cutoff.
-  It cannot substantiate recovery. In a separate controlled check, a 1.3.4
-  fixture read exactly on 1.3.4, 2.1.4 and 2.2.0 and failed on 2.1.0.
+  It cannot substantiate recovery. The [2.1.4 release note](https://github.com/pandas-dev/pandas/blob/v2.1.4/doc/source/whatsnew/v2.1.4.rst#L16) already documented the regression fix on 8 December 2023.
+  In a separate controlled check, a 1.3.4 fixture read exactly on
+  1.3.4, 2.1.4 and 2.2.0 and failed on 2.1.0.
   Changing one cell from 1 to 2 still passed the legacy all-nonzero predicate.
   Require exact frame equality in future fixtures.
 - **A02** — [scikit-learn #30512](https://github.com/scikit-learn/scikit-learn/issues/30512).
@@ -117,9 +118,16 @@ distinctions supersede stronger statements in the frozen provenance.
   The [4 January 2025 closure](https://github.com/scikit-learn/scikit-learn/issues/30512#issuecomment-2570046662)
   postdates 23 December 2024. It does not show a recovery run of this fixture.
 - **A03** — [pandas #45601](https://github.com/pandas-dev/pandas/issues/45601).
-  A [related change](https://github.com/pandas-dev/pandas/commit/0dd5a1dbf218cedc98a9b056397ff72af5295cff)
-  predates 15 February 2022. Replacement behavior changed. The intended
-  semantics remained disputed, which supports withholding an owner.
+  A [10 February 2022 comment](https://github.com/pandas-dev/pandas/issues/45601#issuecomment-1035363514)
+  identified [#44940](https://github.com/pandas-dev/pandas/commit/9cd1c6fa599f529c11a69a9a102f7a5ff7db65d3)
+  as the first change producing this behavior. We did not independently
+  bisect the code. Despite that evidence about the trigger, [the intended
+  behavior](https://github.com/pandas-dev/pandas/issues/45601#issuecomment-1035687381)
+  was still under discussion at the 15 February cutoff. The benchmark
+  withheld a repair assignment.
+  On 2 April, the [1.4.2 release note](https://github.com/pandas-dev/pandas/blob/v1.4.2/doc/source/whatsnew/v1.4.2.rst#L22)
+  explicitly classified this as a regression. The original uncertainty
+  should not be read as the current position of the pandas project.
 - **A04** — [pandas #57124](https://github.com/pandas-dev/pandas/issues/57124).
   [PR #57637](https://github.com/pandas-dev/pandas/pull/57637) and
   [six 1.17.0](https://pypi.org/pypi/six/1.17.0/json) postdate 15 February
@@ -130,6 +138,17 @@ distinctions supersede stronger statements in the frozen provenance.
   The duplicated ISO8601 fixture exited 0 on 3.0.3 and 139 on 3.0.4.
   A crash supports a version association. It cannot locate a specific change
   or determine who should repair it.
+
+### New follow-up evidence
+
+In a [separate neighboring-release check](HISTORICAL_RESULTS.md), the next
+stable release cleared A02, A04 and A05 on these fixtures. A01 and A03
+persisted through that next release. The [maintenance series](HISTORICAL_RESULTS.md)
+first passed on 2.1.4 and 1.4.2 respectively. The A03 difference concerned
+a serialized representation. A04
+retained the requested row values across all tested versions. This evidence
+was collected retrospectively and cannot change what was known at the
+original cutoff dates.
 
 ## Reproduction
 

@@ -32,5 +32,41 @@
   "public_gold": true,
   "hidden_tests": false,
   "correction": "docs/CORRECTION.md",
-  "baseline_suite": "decisive-v1.1"
+  "baseline_suite": "decisive-v1.1",
+  "research_suite": {
+    "id": "interventions-v2.1",
+    "predecessor": "interventions-v2.0",
+    "predecessor_status": "BLOCKED_INTERPRETATION",
+    "amendment": "docs/MARKED_AMENDMENT.md",
+    "distribution": "source-checkout",
+    "entrypoint": "python -m radar_v2",
+    "protocol": "radar_v2/PROTOCOL.md",
+    "primary_release_families": 8,
+    "historical_families": 5,
+    "core_workloads_per_family": 10,
+    "challenges_per_family": 2,
+    "switches": 3,
+    "repeats_per_cell": 5,
+    "acquisitions": 2,
+    "presentations_per_workload": 6,
+    "shared_templates": true,
+    "observations": "offline-replay",
+    "transfer_study": "paired-releases-v2.0",
+    "transfer_protocol": "radar_transfer/PROTOCOL.md",
+    "status": "CONTROLLED_DISCRIMINATION_ONLY",
+    "results": "docs/INTERVENTION_RESULTS.md",
+    "evidence": "evidence/interventions-v2.1/records.json",
+    "post_hoc_repair": true,
+    "primary_unit": "family with 10 designed core workloads",
+    "primary_core_presentations_per_acquisition": 480,
+    "primary_exact_per_acquisition": {
+      "full": 480,
+      "fixed_four": 336,
+      "adaptive": 480,
+      "free_four_exploratory": 480
+    },
+    "primary_inference": "controlled patterns only",
+    "calendar_protocol": "radar_calendar/PROTOCOL.md",
+    "weights_released": false
+  }
 }

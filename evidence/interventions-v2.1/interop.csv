@@ -1,0 +1,13 @@
+compiler,library,mode,failures_271828,failures_314159,trials_per_run,error_counts,error_codes,stable
+typescript-5.7.2.tgz,zod-3.24.1.tgz,allowSyntheticDefaultImports,0,0,5,0,,True
+typescript-5.7.2.tgz,zod-3.24.1.tgz,esModuleInterop,0,0,5,0,,True
+typescript-5.7.2.tgz,zod-3.24.1.tgz,reference,0,0,5,0,,True
+typescript-5.7.2.tgz,zod-4.3.4.tgz,allowSyntheticDefaultImports,0,0,5,0,,True
+typescript-5.7.2.tgz,zod-4.3.4.tgz,esModuleInterop,0,0,5,0,,True
+typescript-5.7.2.tgz,zod-4.3.4.tgz,reference,5,5,5,49,library/1259,True
+typescript-5.9.3.tgz,zod-3.24.1.tgz,allowSyntheticDefaultImports,0,0,5,0,,True
+typescript-5.9.3.tgz,zod-3.24.1.tgz,esModuleInterop,0,0,5,0,,True
+typescript-5.9.3.tgz,zod-3.24.1.tgz,reference,0,0,5,0,,True
+typescript-5.9.3.tgz,zod-4.3.4.tgz,allowSyntheticDefaultImports,0,0,5,0,,True
+typescript-5.9.3.tgz,zod-4.3.4.tgz,esModuleInterop,0,0,5,0,,True
+typescript-5.9.3.tgz,zod-4.3.4.tgz,reference,5,5,5,49,library/1259,True
