@@ -20,6 +20,15 @@ families cannot establish transport to a new ecosystem. Tests of packet
 lengths or naive Bayes performance cannot rule out every shortcut available
 to a future investigator with access to the public source and answers.
 
+The [calendar sample](../radar_calendar/PROTOCOL.md) takes a different
+approach. It uses a fixed date rule and includes unchanged versions. The
+library choices, programs and compiler settings still reflect the authors'
+choices. Type checking can pass when execution would fail. Unsupported
+combinations are possible and one compiler is common to all four libraries.
+The [historical follow-up](FOLLOW_UP.md) is retrospective, and the
+[maintenance-series extension](PATCH_SEQUENCE.md) was prompted by an
+observed result. The studies do not establish which commit caused a change.
+
 ## Packaged decisive suites
 
 Radar Bench is deliberately narrow. Its evidence should not be generalized

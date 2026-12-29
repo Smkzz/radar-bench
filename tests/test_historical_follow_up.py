@@ -105,7 +105,7 @@ def test_unexpected_release_exit_blocks_reporting():
 
 def test_maintenance_sequence_keeps_every_version_and_binds_prior_bytes(tmp_path):
     from radar_v2 import files
-    from scripts.replication import patches
+    from scripts.replication import patches, tables, windows
 
     prior, extension = tmp_path / "prior", tmp_path / "maintenance"
     for key in f.CASES:
@@ -140,6 +140,9 @@ def test_maintenance_sequence_keeps_every_version_and_binds_prior_bytes(tmp_path
     files.write(prior / "summary.json", f.recount(prior))
     files.write(extension / "summary.json", patches.recount(prior, extension))
     result = patches.verify(prior, extension)
+    assert windows.historical(prior) == 160
+    assert windows.historical(extension, extended=True) == 80
+    assert len(tables.historical(extension, extended=True).splitlines()) == 9
     assert result["A01"]["passing"] == ["2.1.0", "2.1.1", "2.1.2", "2.1.4"]
     # A pass, reappearance and later pass remain individually visible.
     assert result["A03"]["passing"] == ["1.4.0", "1.4.1", "1.4.2", "1.4.4"]

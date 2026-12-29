@@ -219,8 +219,9 @@ function earlierReleases(){
   let html=ribbon('Five historical predicates','Failures per five trials');
   for(const [key,cases] of Object.entries(data.earlier)){
     html+='<h2>'+esc(key+' · '+releaseName(data.info[key].component)+' · '+testPurpose[key])+'</h2>';
-    const rows=cases.map((r,i)=>{
-      const state=i===0?'Reference':i===cases.length-1?'Next stable':i===cases.length-2?'Reported release':'Preceding stable';
+    const added=data.maintenance?.[key]?.versions.slice(2)||[];
+    const rows=[...cases,...added].map((r,i)=>{
+      const state=i>=cases.length?'Later patch¹':i===0?'Reference':i===cases.length-1?'Next stable':i===cases.length-2?'Reported release':'Preceding stable';
       const detail=r.details.map(d=>key==='A03'?
         esc(d.dtype+' · '+d.second_type+' · '+(d.missing?'missing':'nonmissing')):r.stable?(r.failures_out_of_five[0]?'Symptom present':'Check passed'):'Unstable').join(' / ');
       const record=[esc(state),esc(r.version),...r.failures_out_of_five.map(x=>x+' / 5'),detail];
@@ -228,7 +229,7 @@ function earlierReleases(){
     });
     html+=table(['Role','Version','First','Second','Observation'],rows);
   }
-  html+='<p class="note">A03 distinguishes literal Python None from a missing value. A04 checks a warning after confirming the update. PyPI withdrew pandas 3.0.4. No version recommendation follows from these results.</p>';
+  html+='<p class="note">¹ A separate series added the remaining patches for A01 and A03 after the next stable release still showed the symptom. The repeated reference was identical. A03 distinguishes literal Python None from a missing value. A04 checks a warning after confirming the update. PyPI withdrew pandas 3.0.4. No version recommendation follows from these results.</p>';
   h('pairBody',html);
 }
 function packages(){

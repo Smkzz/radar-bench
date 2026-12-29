@@ -18,6 +18,7 @@ from scripts.replication import (
     certify,
     extras,
     follow_up,
+    patches,
     tables,
     windows,
     interventions,
@@ -97,6 +98,7 @@ def audit_files(root):
     paired_status = transfer.report(paired, verify=True)
     calendar_status = annual.report(root / "calendar", verify=True)
     follow_up.verify(root / "follow-up")
+    patches.verify(root / "follow-up", root / "patches")
     require(
         canonical(extras.analyze(main, extra))
         == canonical(read(extra / "extras.json")),
@@ -137,6 +139,9 @@ def audit_files(root):
             paired=windows.python_pairs(paired),
             calendar=windows.typechecks(root / "calendar"),
             neighboring_trials=windows.historical(root / "follow-up"),
+            extra_maintenance_trials=windows.historical(
+                root / "patches", extended=True
+            ),
         ),
         independent=interventions.validate_study(main),
         process_exits=dict(exits),

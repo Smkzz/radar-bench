@@ -61,12 +61,13 @@ investigation have different labels.
 python -m radar_v2 --version
 python -m radar_v2 describe
 python -m scripts.replication.design_bounds
+python -m scripts.replication.efficiency
 ```
 
-These commands need the Python standard library. The design enumerator
+These commands need only the Python standard library. Read the [study record](../docs/STUDY_RECORD.md) for the sequence of decisions. The design enumerator
 uses ideal tables without reading study outcomes. See the [limits of
 four-cell comparisons](../docs/INTERVENTION_SENSITIVITY.md) and [single-trigger
-evidence bound](../docs/SINGLE_TRIGGER.md). The [rollback check](../docs/ROLLBACK_CHECK.md)
+evidence bound](../docs/SINGLE_TRIGGER.md). The [query cost proof](../docs/QUERY_COST.md) shows why the choice of baseline matters. The [rollback check](../docs/ROLLBACK_CHECK.md)
 separates restoring one operation from attributing a unique trigger.
 
 ## Acquire fresh measurements
@@ -139,6 +140,24 @@ The optional wheel metadata check uses the `packaging` development dependency.
 Run `python -m radar_transfer.pins "$WORK/pairs"`. See the separate
 [implementation](../radar_transfer/IMPLEMENTATION.md) and
 [wrapped warning amendment](../docs/TRANSFER_AMENDMENT.md).
+
+## Additional release checks
+
+The [calendar study](../radar_calendar/README.md) selects year-end versions
+without screening for a failing configuration. The [historical study](../docs/FOLLOW_UP.md)
+checks whether the five old symptoms persist in the next stable release.
+A [post-hoc extension](../docs/PATCH_SEQUENCE.md) covers the remaining
+patches of the two series with a persistent symptom. None of these
+measurements enters the primary gate.
+
+```bash
+python -m radar_calendar.registry "$WORK/npm"
+python -m radar_calendar run "$WORK/inputs" "$WORK/npm" "$WORK/calendar" --workers 2
+python -m scripts.replication.follow_up fetch "$WORK/inputs"
+python -m scripts.replication.follow_up run "$WORK/inputs" "$WORK/follow-up"
+python -m scripts.replication.patches fetch "$WORK/inputs"
+python -m scripts.replication.patches run "$WORK/inputs" "$WORK/follow-up" "$WORK/patches"
+```
 
 ## Read the decision
 

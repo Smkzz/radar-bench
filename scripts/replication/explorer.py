@@ -241,6 +241,7 @@ def data(root):
         transfer=paired(root / "paired"),
         calendar=calendar(root / "calendar"),
         earlier=read(root / "follow-up" / "summary.json"),
+        maintenance=read(root / "patches" / "summary.json"),
         grid=classifiers(root / "grid"),
     )
 

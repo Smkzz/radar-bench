@@ -261,3 +261,15 @@ def test_learning_alignment_and_missing_denominators():
         altered["seeds"][0][key] = value
         with pytest.raises(files.Blocked):
             learned.analyze_model(altered, panels, inventory)
+
+
+def test_minimum_query_cost_depends_on_the_decision_problem():
+    from scripts.replication import efficiency
+
+    result = efficiency.audit()
+    assert result["closed_stable"]["distribution"] == {"3": 7, "4": 2}
+    assert result["closed_with_endpoints"]["total"] == 38
+    assert result["ideal_adaptive_including_mixed"]["total"] == 40
+    assert result["open_three_way"]["total"] == 524
+    assert result["open_stable"]["total"] == 862
+    assert result["open_stable"]["distribution"]["8"] >= 9

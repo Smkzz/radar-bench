@@ -96,10 +96,12 @@ def decisions(groups):
     return document(rows)
 
 
-def historical(folder):
+def historical(folder, extended=False):
     report = files.read(folder / "summary.json")
     rows = []
     for key, versions in sorted(report.items()):
+        if extended:
+            versions = [versions["reference"], *versions["versions"][2:]]
         for v in versions:
             rows.append(
                 dict(
@@ -187,6 +189,7 @@ def build(root):
         "primary.csv": primary(root),
         "learning.csv": learning(root),
         "follow-up.csv": historical(root / "follow-up"),
+        "maintenance.csv": historical(root / "patches", extended=True),
     }
     groups = {}
     if py["status"] == "FINITE_TRANSFER_ONLY":

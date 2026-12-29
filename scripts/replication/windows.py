@@ -241,10 +241,12 @@ def typechecks(folder):
     )
 
 
-def historical(folder):
+def historical(folder, extended=False):
     report = read(folder / "summary.json")
     n = 0
     for key, versions in report.items():
+        if extended:
+            versions = [versions["reference"], *versions["versions"][2:]]
         for seed in SEEDS:
             rows = read(folder / f"{key}-{seed}.json")["rows"]
             n += len(rows)
@@ -256,5 +258,5 @@ def historical(folder):
                     and count == row["failures_out_of_five"][SEEDS.index(seed)],
                     "neighboring-release count",
                 )
-    require(n == 160, "historical trials")
+    require(n == (80 if extended else 160), "historical trials")
     return n
