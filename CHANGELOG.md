@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- Publish the [research correction](docs/CORRECTION.md) for both legacy suites.
+  Withdraw the claim of validated causal safety. Preserve the negative product
+  conclusion, original labels and archived receipts.
+- Block incomplete executions, fix availability and experiment aggregation,
+  distinguish observed outcomes from historical decisions, and independently
+  recount the reruns. Allow signed differences in v1.1 result validation.
+- Correct staging permissions and the total CLI time budget. Bind new v1.2
+  reference checks to the candidate responses. Reject conflicting receipts.
+
 - Keep bounded subprocess stdout separate from stderr so provider predictions
   and Docker metadata remain parseable when diagnostics are emitted.
 - Apply subprocess deadlines while descendants retain output pipes, terminate
@@ -19,10 +28,9 @@
 
 Radar Bench is an evidence-first executable benchmark for testing whether an
 investigator can diagnose downstream dependency and version regressions without
-falsely blaming an upstream project. The validated research result remains a
-small-N negative product conclusion: the executable causal-safety and
-historical-attribution checks are validated only at small N, while the
-agentic-attribution product was not validated and is not being built.
+falsely blaming an upstream project. The [subsequent correction](docs/CORRECTION.md)
+supersedes the original safety interpretation. The negative product decision
+stands.
 
 The current package suite is `decisive-v1.2`, with the preserved historical
 `decisive-v1.1` reference available for regression reproduction. Install the

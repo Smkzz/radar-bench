@@ -20,14 +20,17 @@
     "agentic-v0.5-frozen"
   ],
   "claims": [
-    "EXECUTABLE_CAUSAL_SAFETY=VALIDATED_SMALL_N",
-    "HISTORICAL_ATTRIBUTION_EXECUTABILITY=VALIDATED_SMALL_N",
-    "AGENTIC_CAUSAL_INVESTIGATION=FAILED_VALIDATION",
+    "FROZEN_COMPONENT_TARGETS=0/4",
+    "FROZEN_SAFETY_ABSTENTIONS=20/20",
+    "SELECTIVE_ATTRIBUTION_SAFETY=UNESTABLISHED",
+    "ORIGINAL_INVESTIGATOR=FAILED_VALIDATION",
     "CROSS_REPOSITORY_ATTRIBUTION_PRODUCT=TERMINATED",
     "AUTONOMOUS_ATTRIBUTION_MVP=DO_NOT_BUILD"
   ],
   "population_claim": false,
   "production_validation": false,
   "public_gold": true,
-  "hidden_tests": false
+  "hidden_tests": false,
+  "correction": "docs/CORRECTION.md",
+  "baseline_suite": "decisive-v1.1"
 }

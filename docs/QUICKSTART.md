@@ -1,5 +1,10 @@
 # Quickstart
 
+> The release instructions below reproduce the historical distribution.
+> For corrected scoring and runtime behavior, follow the
+> [source replication instructions](CORRECTION.md#reproduction).
+
+
 For a no-Docker installation → result → verification example with exact expected
 JSON, start with the [README smoke test](../README.md#try-it-install-write-a-result-verify-it).
 This document covers a **full scientific evaluation**, which additionally needs

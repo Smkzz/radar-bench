@@ -105,6 +105,8 @@ def command_validate(args: argparse.Namespace) -> int:
             audit["evaluator_bundle_supplied"] = evaluator_bundle_audit(
                 _root(), Path(args.evaluator_bundle).resolve()
             )
+            if not audit["evaluator_bundle_supplied"]["valid"]:
+                audit["status"] = "BLOCKED_BENCHMARK_INTEGRITY"
         _print_json(audit)
         return EXIT_OK if audit.get("status") == "PASS" else EXIT_INVALID
     audit = validate_decisive_suite(
@@ -132,6 +134,7 @@ def command_evaluate(args: argparse.Namespace) -> int:
         result = evaluate_v12(
             root,
             candidate_image=args.candidate_image,
+            candidate_timeout_seconds=getattr(args, "candidate_timeout_seconds", None),
             candidate_argv=args.candidate_argv,
             evaluator_bundle_path=Path(args.evaluator_bundle).resolve()
             if args.evaluator_bundle
@@ -169,16 +172,28 @@ def command_verify_results(args: argparse.Namespace) -> int:
         if not isinstance(document, dict):
             raise ValueError("result must be a JSON object")
         if document.get("schema_version") == "1.2-jsonl" or document.get("suite_id") == V12_SUITE_ID:
+            labels = root / "evaluator/decisive-v1.2/evaluator-bundle.json"
             errors = validate_v12_result_document(document, root)
             if errors:
                 raise ValidationError("; ".join(errors))
         else:
+            labels = root / "corpus/v1.0.1/decisive-v1.1/evaluator-labels.json"
             validate_result_document(document, root)
     except (OSError, ValueError, ValidationError) as exc:
         _print_json({"valid": False, "errors": [str(exc)]})
         return EXIT_INVALID
-    _print_json({"valid": True, "suite_id": document["suite_id"], "status": document["status"]})
+    report = {"valid": True, "suite_id": document["suite_id"], "status": document["status"]}
+    if document["status"] in ("COMPLETED", "DRIFT"):
+        report.update(rescored_with_labels=labels.is_file(), runtime_replayed=False)
+    _print_json(report)
     return EXIT_OK
+
+
+def _positive_timeout(value: str) -> int:
+    timeout = int(value)
+    if timeout <= 0 or timeout > 86400:
+        raise argparse.ArgumentTypeError("expected a positive duration of at most 86400 seconds")
+    return timeout
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -210,6 +225,10 @@ def build_parser() -> argparse.ArgumentParser:
     evaluate.add_argument("--suite", choices=[SUITE_ID, V12_SUITE_ID], required=True)
     evaluate.add_argument("--artifact-root")
     evaluate.add_argument("--candidate-image")
+    evaluate.add_argument(
+        "--candidate-timeout-seconds", type=_positive_timeout,
+        default=1800, metavar="SECONDS", help="v1.2 total candidate time including executor work (default 1800)",
+    )
     evaluate.add_argument("--candidate-argv", nargs="+")
     evaluate.add_argument("--evaluator-bundle")
     evaluate.add_argument("--output")

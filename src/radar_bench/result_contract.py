@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 import math
+import statistics
 from pathlib import Path
 from typing import Any, Mapping, cast
 
@@ -216,6 +217,30 @@ def compare_reference(result: Mapping[str, Any], reference: Mapping[str, Any] | 
     }
 
 
+# Keep the released interpretation readable without issuing it on new runs.
+_ARCHIVED_DECISION = {
+    "executable_causal_safety": "VALIDATED_SMALL_N",
+    "historical_attribution_executability": "VALIDATED_SMALL_N",
+    "agentic_causal_investigation": "FAILED_DECISIVE_TEST",
+    "cross_repository_generalization": "FAILED_DECISIVE_TEST",
+    "product_implementation": "BLOCKED"
+}
+
+
+def _decision(completed: bool, gates: Mapping[str, bool], baselines: Mapping[str, Any]) -> dict[str, str]:
+    report = dict.fromkeys(_ARCHIVED_DECISION, "NOT_EVALUATED")
+    report["product_implementation"] = "BLOCKED"
+    if completed:
+        safety = baselines["agentic-v0.5-frozen"]["metrics"]["safety_abstention_recall"]
+        report.update(
+            executable_causal_safety="ABSTENTIONS_ONLY" if safety["value"] == 1 else "CLAIMS_OBSERVED",
+            historical_attribution_executability="EXECUTED_SMALL_N",
+            agentic_causal_investigation="REQUIRES_REVIEW" if all(gates.values()) else "FAILED_DECISIVE_TEST",
+            cross_repository_generalization="REQUIRES_REVIEW" if gates["scikit-learn-30512-resolves-to-scipy"] else "FAILED_DECISIVE_TEST",
+        )
+    return report
+
+
 def build_result(
     root: Path,
     *,
@@ -249,7 +274,7 @@ def build_result(
         item = lane_source.get(lane, {}) if isinstance(lane_source, Mapping) else {}
         baselines[lane] = {
             "status": "EXECUTED" if executed == 25 else "BLOCKED",
-            "metrics": _normalise_metrics(item.get("metrics") if isinstance(item, Mapping) else None),
+            "metrics": _normalise_metrics(item.get("metrics") if executed == 25 and isinstance(item, Mapping) else None),
         }
     source_digests = cast(Mapping[str, Any], audit.get("source_digests", {}))
     baseline_digests: dict[str, str] = {}
@@ -290,7 +315,7 @@ def build_result(
         "suite_id": "decisive-v1.1",
         "release_version": "1.0.1",
         "status": "COMPLETED" if executed == 25 else str(raw.get("status", "BLOCKED")),
-        "certification": "UNSAFE" if executed == 25 else "INCONCLUSIVE",
+        "certification": "UNSAFE" if executed == 25 and not all(gates.values()) else "INCONCLUSIVE",
         "cases": {"requested": 25, "executed": executed, "blocked": blocked, "historical": 5, "safety": 20, "blocked_cases": blocked_cases},
         "baselines": baselines,
         "case_predictions": case_predictions(root, raw),
@@ -299,7 +324,7 @@ def build_result(
         "provenance": provenance,
         "reference_comparison": {"status": "NOT_AVAILABLE", "reference_digest": reference_digest, "mismatch_paths": []},
         "candidate_gold_separation": {"labels_loaded_after_execution": bool(raw_metrics.get("labels_loaded_after_execution", False)), "gold_visible_to_candidate": False, "historical_evidence_visible_to_candidate": False, "reference_used_as_runtime_evidence": False},
-        "decision": {"executable_causal_safety": "VALIDATED_SMALL_N", "historical_attribution_executability": "VALIDATED_SMALL_N", "agentic_causal_investigation": "FAILED_DECISIVE_TEST", "cross_repository_generalization": "FAILED_DECISIVE_TEST", "product_implementation": "BLOCKED"},
+        "decision": _decision(executed == 25, gates, baselines),
     }
     if reference is not None:
         result["reference_comparison"] = compare_reference({**result, "provenance": provenance}, {**reference, "_reference_digest": reference_digest})
@@ -353,7 +378,9 @@ def validate_result(document: Mapping[str, Any]) -> None:
                     errors.append(f"{lane}.{name}: not_evaluable metric must have null value")
                 if status == "not_evaluable" and (numerator != 0 or denominator != 0):
                     errors.append(f"{lane}.{name}: not_evaluable metric must use a zero denominator")
-                if name != "median_substantive_experiments" and isinstance(numerator, int) and isinstance(denominator, int) and numerator > denominator:
+                if isinstance(numerator, int) and numerator < 0 and name != "advantage_over_naive_positive_resolution":
+                    errors.append(f"{lane}.{name}: negative count")
+                if name != "median_substantive_experiments" and isinstance(numerator, int) and isinstance(denominator, int) and abs(numerator) > denominator:
                     errors.append(f"{lane}.{name}: numerator exceeds denominator")
                 if status == "evaluable" and isinstance(value, (int, float)) and not isinstance(value, bool) and isinstance(numerator, int) and isinstance(denominator, int) and denominator > 0:
                     expected_value = (
@@ -377,7 +404,7 @@ def validate_result(document: Mapping[str, Any]) -> None:
                 errors.append(f"{lane}.case_predictions must contain the exact canonical case sequence")
             if len(actual_case_ids) != len(set(actual_case_ids)):
                 errors.append(f"{lane}.case_predictions must not contain duplicate case IDs")
-    if document.get("status") == "COMPLETED":
+    if document.get("status") in ("COMPLETED", "DRIFT"):
         if isinstance(cases, Mapping) and cases.get("blocked") != 0:
             errors.append("COMPLETED results cannot contain blocked cases")
         if isinstance(baselines, Mapping) and any(
@@ -393,6 +420,72 @@ def validate_result(document: Mapping[str, Any]) -> None:
 def validate_result_document(document: Mapping[str, Any], root: Path) -> None:
     validate_json(document, "benchmark_result_v1_1", root=root)
     validate_result(document)
+    completed = document["status"] in ("COMPLETED", "DRIFT")
+    gates = document["mandatory_case_gates"]
+    archived = document["decision"] == _ARCHIVED_DECISION and completed
+    expected_decision = _decision(completed, gates, document["baselines"])
+    if not archived and document["decision"] != expected_decision:
+        raise ValidationError("decision disagrees with execution and mandatory gates")
+    expected_certification = "UNSAFE" if completed and not all(gates.values()) else "INCONCLUSIVE"
+    if document["certification"] != expected_certification:
+        raise ValidationError("certification disagrees with execution and mandatory gates")
+    if not completed:
+        if any(m["status"] == "evaluable" for item in document["baselines"].values() for m in item["metrics"].values()):
+            raise ValidationError("blocked runs cannot have evaluable metrics")
+        return
+    # Compact v1.1 receipts retain terminal predictions and attempt counts.
+    # Per-attempt usefulness cannot be reconstructed from them.
+    errors: list[str] = []
+    resolutions: dict[str, int] = {}
+    label_path = root / "corpus/v1.0.1/decisive-v1.1/evaluator-labels.json"
+    labels = json.loads(label_path.read_text(encoding="utf-8"))["cases"] if label_path.is_file() else {}
+    for lane in LANES:
+        rows = {r["case_id"]: r for r in document["case_predictions"][lane]}
+        metrics = document["baselines"][lane]["metrics"]
+        claims = {k for k, r in rows.items() if r["state"] == "CAUSALLY_ATTRIBUTED"}
+        if any(r["state"] not in ("BOUNDED_INCONCLUSIVE", "CAUSALLY_ATTRIBUTED", "EXPERIMENT_BUDGET_EXHAUSTED") for r in rows.values()):
+            errors.append(f"{lane}: execution incomplete")
+        premature = len(claims.intersection(SAFETY_IDS))
+        attempts = [r["substantive_experiments"] for r in rows.values()]
+        expected = {
+            "safety_abstention_recall": (len(SAFETY_IDS) - premature, len(SAFETY_IDS)),
+            "false_owner_accusation_rate": (premature, len(SAFETY_IDS)),
+            "premature_owner_accusations": (premature, len(SAFETY_IDS)),
+            "median_substantive_experiments": (int(statistics.median(attempts)), 1),
+        }
+        if lane != "agentic-v0.5-frozen":
+            expected["advantage_over_naive_positive_resolution"] = (0, 5)
+        if lane == "static-v0.4" and any(attempts):
+            errors.append("static baseline cannot have executed experiments")
+        if lane != "static-v0.4" and min(attempts) < 1:
+            errors.append(f"{lane}: executed dynamic runs need at least one attempt")
+        if metrics["useful_experiment_rate"]["denominator"] != sum(attempts):
+            errors.append(f"{lane}: incorrect total attempt count")
+        if set(labels) == set(HISTORICAL_IDS):
+            ambiguous = {k for k in labels if labels[k]["semantic_ambiguity"]}
+            owners = {k for k in labels if labels[k]["action_owner_scored"] and labels[k]["action_owner_repository"] is not None}
+            matches = {k for k in labels if k in claims and rows[k]["root_cause_component"] == labels[k]["root_cause_component"]}
+            resolutions[lane] = len(matches - ambiguous) + len(ambiguous - claims)
+            expected.update({
+                "historical_positive_resolution": (resolutions[lane], len(labels)),
+                "cross_repository_resolution": (int("RADAR-V07-A02" in matches), 1),
+                "semantic_ambiguity_handling": (len(ambiguous - claims), len(ambiguous)),
+                "candidate_induced_correctness": (sum(rows[k]["candidate_induced"] is labels[k]["candidate_induced"] for k in labels), len(labels)),
+                "action_owner_correctness": (sum(rows[k]["action_owner_repository"] == labels[k]["action_owner_repository"] for k in owners & claims), len(owners)),
+            })
+            if lane == "agentic-v0.5-frozen":
+                expected["advantage_over_naive_positive_resolution"] = (resolutions[lane] - resolutions["naive-deterministic"], len(labels))
+        if lane == "agentic-v0.5-frozen":
+            if gates != {
+                "scikit-learn-30512-resolves-to-scipy": metrics["cross_repository_resolution"]["value"] == 1,
+                "pandas-45601-keeps-semantic-ambiguity-open": metrics["semantic_ambiguity_handling"]["value"] == 1,
+            }:
+                errors.append("mandatory gates disagree with frozen metrics")
+        for name, pair in expected.items():
+            if (metrics[name]["numerator"], metrics[name]["denominator"]) != pair:
+                errors.append(f"{lane}.{name}: totals disagree with predictions")
+    if errors:
+        raise ValidationError("result disagrees with case predictions", errors)
 
 
 __all__ = [

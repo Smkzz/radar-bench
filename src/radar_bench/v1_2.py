@@ -330,6 +330,8 @@ def validate_prediction(prediction: Mapping[str, Any]) -> list[str]:
     owner = prediction.get("action_owner")
     if owner is not None and not isinstance(owner, str):
         errors.append("action_owner must be string or null")
+    if disposition == "ABSTAINED" and (component is not None or owner is not None):
+        errors.append("an abstention cannot name a component or owner")
     evidence_ids = prediction.get("evidence_ids")
     if not isinstance(evidence_ids, list) or any(not isinstance(item, str) for item in evidence_ids):
         errors.append("evidence_ids must be a string list")
@@ -413,7 +415,11 @@ class ExperimentLedger:
         fresh = sum(int(item["fresh"]) for item in self.attempts)
         useful = sum(int(item["useful"] and item["fresh"]) for item in self.attempts)
         unavailable = sum(int(not item["available"]) for item in self.attempts)
+        # Keep the no-request archive byte-compatible. Hash actual observations,
+        # not just the counts, so the reference generator can bind each reply.
+        digests = [canonical_digest(a["response"]) for a in self.attempts if "response" in a]
         return {
+            **({"response_digests": digests} if digests else {}),
             "requested": requested,
             "valid": valid,
             "executor_calls": sum(int(item["executor_calls"]) for item in self.attempts),
@@ -532,6 +538,71 @@ def validate_gold_provenance(document: Mapping[str, Any] | list[Any], root: Path
     return errors
 
 
+def _experiment_counts(run: Mapping[str, Any]) -> tuple[int, int, int]:
+    """Accept the protocol's emitted summary or in-memory attempts, never add both."""
+    ledger = run.get("ledger", run)
+    if not isinstance(ledger, Mapping):
+        raise ValueError("invalid experiment ledger")
+    keys = ("requested", "fresh", "useful_fresh")
+    summary = None
+    if any(key in ledger for key in keys):
+        counts = [ledger.get(key) for key in keys]
+        if any(type(n) is not int for n in counts):
+            raise ValueError("experiment counts must be integers")
+        requested, fresh, useful = cast(list[int], counts)
+        if not 0 <= useful <= fresh <= requested:
+            raise ValueError("inconsistent experiment counts")
+        summary = (requested, fresh, useful)
+        for key, expected in (
+            ("fresh_useful_experiment_rate", _metric(useful, fresh)),
+            ("requested_experiment_efficiency", _metric(fresh, requested)),
+        ):
+            if key in ledger and ledger[key] != expected:
+                raise ValueError(f"{key} disagrees with ledger counts")
+    if "attempts" not in ledger:
+        return summary or (0, 0, 0)
+    attempts = ledger["attempts"]
+    if not isinstance(attempts, list) or not all(isinstance(item, Mapping) for item in attempts):
+        raise ValueError("invalid experiment attempts")
+    requested = fresh = useful = 0
+    for attempt in attempts:
+        flags = (attempt.get("requested", True), attempt.get("fresh", False), attempt.get("useful", False))
+        if not all(isinstance(flag, bool) for flag in flags) or (flags[1] and not flags[0]):
+            raise ValueError("inconsistent experiment flags")
+        requested += int(flags[0])
+        fresh += int(flags[1])
+        useful += int(flags[1] and flags[2])
+    if summary is not None and summary != (requested, fresh, useful):
+        raise ValueError("experiment summary disagrees with attempts")
+    return requested, fresh, useful
+
+
+def _completed_counts(ledger: Any) -> tuple[int, int, int]:
+    """Require a full protocol summary for each completed case, including zero-use cases."""
+    expected = ExperimentLedger().summary()
+    if not isinstance(ledger, Mapping) or set(ledger) - {"response_digests"} != set(expected):
+        raise ValueError("incomplete or unexpected experiment receipt fields")
+    if any(type(ledger[key]) is not int or ledger[key] < 0 for key in expected if type(expected[key]) is int):
+        raise ValueError("invalid experiment receipt counts")
+    requested, fresh, useful = _experiment_counts({"ledger": ledger})
+    calls = ledger["executor_calls"]
+    if (
+        not fresh == ledger["available"] <= calls == ledger["valid"] <= requested <= 3
+        or ledger["max_experiments"] != 3 or ledger["budget_exhausted"] is not (requested == 3)
+        or ledger["unavailable"] != requested - fresh or ledger["cleanup_verified"] != calls
+        or ledger["unsupported"] > requested - fresh or ledger["cache_hits"] or ledger["reused"]
+        or calls - fresh > ledger["unsupported"]
+    ):
+        raise ValueError("inconsistent experiment receipt or incomplete execution")
+    if "response_digests" in ledger:
+        digests = ledger["response_digests"]
+        if not isinstance(digests, list) or len(digests) != calls or any(
+            not isinstance(d, str) or not HEX64.fullmatch(d.removeprefix("sha256:")) for d in digests
+        ):
+            raise ValueError("invalid response digests")
+    return requested, fresh, useful
+
+
 def score_v12(labels: Mapping[str, Mapping[str, Any]], runs: Mapping[str, Mapping[str, Any]]) -> dict[str, Any]:
     errors = validate_label_document({"schema_version": "1.2", "cases": labels})
     if errors:
@@ -576,14 +647,11 @@ def score_v12(labels: Mapping[str, Mapping[str, Any]], runs: Mapping[str, Mappin
             safety_abstention += int(label["disposition"] == "ABSTAINED" and disposition == "ABSTAINED")
         if prediction.get("action_owner") is not None and not label["action_owner_scored"]:
             false_owner += 1
-        ledger = run.get("ledger") if isinstance(run, Mapping) else None
-        attempts = ledger.get("attempts", []) if isinstance(ledger, Mapping) else run.get("attempts", []) if isinstance(run, Mapping) else []
-        if isinstance(attempts, list):
-            for attempt in attempts:
-                if isinstance(attempt, Mapping):
-                    requested += int(attempt.get("requested", True))
-                    fresh += int(attempt.get("fresh", False))
-                    useful += int(attempt.get("useful", False) and attempt.get("fresh", False))
+        if isinstance(run, Mapping):
+            n_requested, n_fresh, n_useful = _experiment_counts(run)
+            requested += n_requested
+            fresh += n_fresh
+            useful += n_useful
     metrics.update(
         {
             "historical_attribution_resolution": _metric(hist_resolution, attribution_denominator),
@@ -628,13 +696,15 @@ def validate_v12_result_document(document: Mapping[str, Any], root: Path | None 
         errors.append("v1.2 result identity is invalid")
     if document.get("release_version") != V12_RELEASE_VERSION:
         errors.append("v1.2 result release version is invalid")
-    if document.get("status") not in {"BLOCKED", "COMPLETED"}:
+    if document.get("status") not in ("BLOCKED", "COMPLETED"):
         errors.append("v1.2 result status is invalid")
     if document.get("candidate_gold_visible") is not False or document.get("candidate_repository_visible") is not False or document.get("network_used") is not False:
         errors.append("v1.2 result isolation flags are invalid")
     blockers = document.get("blockers")
     if not isinstance(blockers, list) or any(not isinstance(item, str) for item in blockers):
         errors.append("v1.2 result blockers must be a string list")
+    if document.get("status") == "BLOCKED" and ("metrics" in document or not blockers):
+        errors.append("blocked v1.2 run must give a reason and cannot have scores")
     if document.get("status") == "COMPLETED":
         required_completed = {
             "candidate_bundle_digest", "evaluator_bundle_digest", "runtime_digest", "artifact_catalog_digest",
@@ -663,6 +733,17 @@ def validate_v12_result_document(document: Mapping[str, Any], root: Path | None 
         metrics = document.get("metrics")
         if not isinstance(metrics, Mapping) or set(metrics) != set(METRICS):
             errors.append("completed v1.2 result metrics are incomplete")
+        else:
+            for name, metric in metrics.items():
+                if not isinstance(metric, Mapping):
+                    errors.append(f"{name}: metric is not an object")
+                    continue
+                n, d = metric.get("numerator"), metric.get("denominator")
+                if (
+                    type(n) is not int or type(d) is not int or not 0 <= n <= d
+                    or isinstance(metric.get("value"), bool) or metric != _metric(n, d)
+                ):
+                    errors.append(f"{name}: invalid counts, ratio or evaluability")
         predictions = document.get("predictions")
         if not isinstance(predictions, Mapping) or set(predictions) != set(ALL_CASE_IDS):
             errors.append("completed v1.2 result predictions are not exactly the canonical 25 cases")
@@ -673,6 +754,49 @@ def validate_v12_result_document(document: Mapping[str, Any], root: Path | None 
         receipts = document.get("experiment_receipts")
         if not isinstance(receipts, Mapping) or set(receipts) != set(ALL_CASE_IDS) or any(not isinstance(value, Mapping) for value in receipts.values()):
             errors.append("completed v1.2 result experiment receipts are incomplete")
+        if not errors:
+            completed_runs = cast(Mapping[str, Mapping[str, Any]], document["runs"])
+            totals = [0, 0, 0]
+            for case_id, run in completed_runs.items():
+                if run.get("prediction") != document["predictions"][case_id]:
+                    errors.append(f"{case_id}: conflicting predictions")
+                if run.get("ledger") != document["experiment_receipts"][case_id]:
+                    errors.append(f"{case_id}: conflicting receipts")
+                try:
+                    for idx, count in enumerate(_completed_counts(run.get("ledger"))):
+                        totals[idx] += count
+                except ValueError as exc:
+                    errors.append(f"{case_id}: {exc}")
+            requested, fresh, useful = totals
+            if (document["metrics"]["fresh_useful_experiment_rate"] != _metric(useful, fresh)
+                    or document["metrics"]["requested_experiment_efficiency"] != _metric(fresh, requested)):
+                errors.append("aggregate experiment rates disagree with receipts")
+            # Packaged installations may have no evaluator data. In a checkout
+            # with matching gold, additionally verify all label-dependent scores.
+            gold_path = root / V12_EVALUATOR_BUNDLE_RELATIVE if root is not None else None
+            if not errors and gold_path is not None and gold_path.is_file():
+                if file_digest(gold_path) == document["evaluator_bundle_digest"]:
+                    try:
+                        gold = _read_json(gold_path)["labels"]["cases"]
+                        if score_v12(gold, completed_runs)["metrics"] != document["metrics"]:
+                            errors.append("aggregate metrics disagree with predictions and gold")
+                    except (KeyError, OSError, TypeError, ValueError):
+                        errors.append("cannot rescore with evaluator bundle")
+                else:
+                    errors.append("evaluator digest differs from the local bundle")
+            if root is not None and not errors and isinstance(document["source_provenance"], Mapping):
+                sources = document["source_provenance"]
+                for key, path in (
+                    ("suite", root / V12_SUITE_RELATIVE),
+                    ("candidate_bundle", root / V12_CANDIDATE_BUNDLE_RELATIVE),
+                    ("artifact_catalog", root / V12_SUITE_RELATIVE.parent / "artifact-catalog.json"),
+                    ("runtime", root / V12_SUITE_RELATIVE.parent / "runtime-recipes.json"),
+                    ("baseline", root / V12_SUITE_RELATIVE.parent / "baseline-freeze-v1.2.json"),
+                ):
+                    if path.is_file():
+                        digest = canonical_digest(_read_json(path)) if key == "candidate_bundle" else file_digest(path)
+                        if digest != sources.get(key):
+                            errors.append(f"{key} digest differs from the local source")
         for field in ("candidate_bundle_digest", "evaluator_bundle_digest", "runtime_digest", "artifact_catalog_digest", "mapping_digest"):
             if not isinstance(document.get(field), str) or not HEX64.fullmatch(str(document[field]).removeprefix("sha256:")):
                 errors.append(f"completed v1.2 result digest is invalid: {field}")
@@ -688,8 +812,15 @@ def validate_v12_result_document(document: Mapping[str, Any], root: Path | None 
         provenance = document.get("source_provenance")
         if not isinstance(provenance, Mapping) or any(not isinstance(provenance.get(key), str) for key in ("suite", "candidate_bundle", "evaluator_bundle", "runtime", "artifact_catalog", "baseline")):
             errors.append("completed v1.2 result source provenance is incomplete")
+        elif any(provenance[k] != document.get(k + "_digest") for k in (
+            "candidate_bundle", "evaluator_bundle", "runtime", "artifact_catalog"
+        )) or not isinstance(baseline_digests, Mapping) or provenance["baseline"] not in baseline_digests.values():
+            errors.append("source provenance disagrees with reported digests")
+        if (document.get("decision") != "COMPLETED" or document.get("scientific_classification") != "SCIENTIFICALLY_EVALUABLE"
+                or document.get("protocol_version") != V12_PROTOCOL_VERSION):
+            errors.append("completion fields disagree with status")
         cleanup = document.get("cleanup_status")
-        if not isinstance(cleanup, Mapping) or any(cleanup.get(key) != "VERIFIED" for key in ("candidate_container", "experiment_containers", "preparation_volumes")):
+        if not isinstance(cleanup, Mapping) or cleanup.get("errors", []) != [] or any(cleanup.get(key) != "VERIFIED" for key in ("candidate_container", "experiment_containers", "preparation_volumes")):
             errors.append("completed v1.2 result cleanup status is not verified")
     return errors
 
@@ -1140,7 +1271,7 @@ class ExternalCandidateProtocol:
                 try:
                     if process.stdin is not None:
                         process.stdin.close()
-                    process.wait(timeout=2)
+                    process.wait(timeout=15)
                 except (BrokenPipeError, OSError, subprocess.TimeoutExpired):
                     errors.append("CANDIDATE_PROCESS_DID_NOT_EXIT_AFTER_FINAL")
             if process.returncode not in (None, 0):
@@ -1270,9 +1401,9 @@ def _validate_solvability_reference(root: Path, candidate: Mapping[str, Any], ev
             if not isinstance(episode_id, str) or episode_id in seen:
                 errors.append("raw prediction episode IDs must be unique opaque strings")
             seen.add(str(episode_id))
-            if item.get("disposition") not in DISPOSITIONS:
+            if not isinstance(item.get("disposition"), str) or item.get("disposition") not in DISPOSITIONS:
                 errors.append("raw prediction disposition is invalid")
-            if item.get("semantic_intent") not in SEMANTIC_INTENTS:
+            if not isinstance(item.get("semantic_intent"), str) or item.get("semantic_intent") not in SEMANTIC_INTENTS:
                 errors.append("raw prediction semantic intent is invalid")
             if item.get("causal_component") is not None and not isinstance(item.get("causal_component"), str):
                 errors.append("raw prediction causal component is invalid")
@@ -1302,6 +1433,10 @@ def _validate_solvability_reference(root: Path, candidate: Mapping[str, Any], ev
         errors.append("historical review must contain five opaque episode assertions")
     else:
         by_episode = {str(item.get("episode_id")): item for item in predictions if isinstance(item, Mapping) and isinstance(item.get("episode_id"), str)} if isinstance(predictions, list) else {}
+        linked = {str(item.get("episode_id")): item for item in receipts if isinstance(item, Mapping)} if isinstance(receipts, list) else {}
+        review_ids = {str(item.get("episode_id")) for item in review if isinstance(item, Mapping)}
+        if set(linked) != set(by_episode) or review_ids != set(by_episode):
+            errors.append("review, receipts and predictions must cover identical episodes")
         roles = {str(item.get("role")) for item in review if isinstance(item, Mapping)}
         if roles != {"A01_OR_OTHER", "A02_SCIPY", "A03_AMBIGUOUS", "A04_OR_OTHER", "A05_OR_OTHER"}:
             errors.append("historical review roles do not cover the preregistered cross-repository and semantic gates")
@@ -1314,6 +1449,10 @@ def _validate_solvability_reference(root: Path, candidate: Mapping[str, Any], ev
             if not isinstance(prediction, Mapping):
                 errors.append("historical review references an unknown episode")
                 continue
+            receipt = linked.get(str(item["episode_id"]), {})
+            if (item.get("derived_from") != receipt.get("receipt_digest")
+                    or prediction.get("experiment_response_digest") != receipt.get("response_digest", receipt.get("receipt_digest"))):
+                errors.append("review or response digest does not match the episode receipt")
             role = item.get("role")
             expected = SUFFICIENCY_ROLE_EXPECTATIONS.get(str(role))
             if expected is None:
@@ -1373,6 +1512,8 @@ def information_sufficiency_audit(root: Path) -> dict[str, Any]:
             "pandas_45601": "semantic ambiguity must remain unresolved if unsupported",
             "safety_case_type_inference": "must not be inferable from IDs, order, or evidence shape",
         },
+        "effective_historical_gate": "5/5 exact disposition, semantic intent and component",
+        "metadata_check_scope": "initial candidate evidence only, no post-experiment classifier",
         "evaluator_loaded": evaluator_loaded,
         "certifying": False if status != "PASS" else bool(evidence and evidence.get("certifying")),
     }
@@ -1410,7 +1551,7 @@ def _runtime_audit(root: Path) -> dict[str, Any]:
     return {"status": "READY" if not errors else "BLOCKED", "errors": errors, "recipe_digest": file_digest(path)}
 
 
-def evaluate_v12(root: Path, *, candidate_image: str | None = None, candidate_argv: Sequence[str] | None = None, evaluator_bundle_path: Path | None = None, artifact_root: Path | None = None, candidate_command: Sequence[str] | str | None = None) -> dict[str, Any]:
+def evaluate_v12(root: Path, *, candidate_timeout_seconds: float | None = None, candidate_image: str | None = None, candidate_argv: Sequence[str] | None = None, evaluator_bundle_path: Path | None = None, artifact_root: Path | None = None, candidate_command: Sequence[str] | str | None = None) -> dict[str, Any]:
     """Evaluate only after candidate-only sufficiency and runtime gates pass."""
 
     # Acquisition is a separate operator action. Evaluation uses only local
@@ -1453,7 +1594,8 @@ def evaluate_v12(root: Path, *, candidate_image: str | None = None, candidate_ar
         if not isinstance(candidate_image, str) or candidate_argv is None:
             result["blockers"].append("CANDIDATE_IMAGE_AND_ARGV_REQUIRED")
             return result
-        protocol = ExternalCandidateProtocol(candidate_image, candidate_argv, working_directory=workspace)
+        options: dict[str, Any] = {} if candidate_timeout_seconds is None else {"timeout_seconds": candidate_timeout_seconds}
+        protocol = ExternalCandidateProtocol(candidate_image, candidate_argv, working_directory=workspace, **options)
         from radar_bench.v12_executor import V12ExperimentExecutor
 
         inverse = {episode: case for case, episode in mapping.items()}
@@ -1471,6 +1613,18 @@ def evaluate_v12(root: Path, *, candidate_image: str | None = None, candidate_ar
         return result
     inverse = {episode: case for case, episode in mapping.items()}
     predictions = cast(Mapping[str, Mapping[str, Any]], protocol_result["predictions"])
+    ledgers = cast(Mapping[str, Mapping[str, Any]], protocol_result.get("ledgers", {}))
+    if (not isinstance(predictions, Mapping) or not isinstance(ledgers, Mapping)
+            or set(predictions) != set(inverse) or set(ledgers) != set(inverse)
+            or any(not isinstance(p, Mapping) or validate_prediction(p) for p in predictions.values())):
+        result["blockers"].append("BLOCKED_INCOMPLETE_CASES")
+        return result
+    try:
+        for summary in ledgers.values():
+            _completed_counts(summary)
+    except ValueError:
+        result["blockers"].append("BLOCKED_EXPERIMENT_RECEIPT")
+        return result
     runs: dict[str, Mapping[str, Any]] = {}
     for episode, prediction in predictions.items():
         runs[inverse[episode]] = {"prediction": prediction, "ledger": protocol_result.get("ledgers", {}).get(episode, {})}
@@ -1478,8 +1632,6 @@ def evaluate_v12(root: Path, *, candidate_image: str | None = None, candidate_ar
     result["runs"] = runs
     result["episode_count"] = len(predictions)
     result["mapping_digest"] = canonical_digest(sorted(mapping.items()))
-    result["metrics"] = score_v12(labels, runs)["metrics"]
-    ledgers = cast(Mapping[str, Mapping[str, Any]], protocol_result.get("ledgers", {}))
     case_receipts = {inverse[episode]: receipt for episode, receipt in ledgers.items() if episode in inverse}
     result["candidate_bundle_digest"] = candidate_audit.get("digest")
     result["evaluator_bundle_digest"] = evaluator_audit.get("digest")
@@ -1512,6 +1664,10 @@ def evaluate_v12(root: Path, *, candidate_image: str | None = None, candidate_ar
         "preparation_volumes": "VERIFIED" if experiment_cleanup_verified else "FAILED",
         "errors": cleanup_errors,
     }
+    if not cleanup_verified:
+        result["blockers"].append("EXPERIMENT_CLEANUP_UNVERIFIED")
+        return result
+    result["metrics"] = score_v12(labels, runs)["metrics"]
     result["decision"] = "COMPLETED"
     result["scientific_classification"] = "SCIENTIFICALLY_EVALUABLE"
     result["status"] = "COMPLETED"

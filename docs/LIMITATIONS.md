@@ -23,6 +23,28 @@ beyond the tested boundary.
 - **Security boundary:** Docker controls are defense in depth, not a guarantee of
   multi-tenant isolation. Run on disposable infrastructure.
 
+## Interpreting a high score
+
+The historical v1.1 investigator can only issue a claim when the adapter
+provides a supported component. The adapters return no such component.
+Reruns and version requests on historical cases reuse the same observed
+pair. The v1.1 safety fixtures use the same commands across the two
+request types. Several fault families share deterministic behavior, including
+both profiles named flaky. Count these as scripted checks.
+
+In v1.2 the supplied reference strategy can recognize packages from
+installation output. A diagnostic rule can read just the control side's
+successful installation line, choose SciPy when present, otherwise pandas
+when present, and abstain otherwise. This can match the four attribution
+targets and abstain on all twenty safety fixtures while missing the mandatory
+semantic case. Compare against such a rule and use matched environments
+before claiming an investigator learned to isolate a cause.
+
+A version contrast establishes a trigger within the chosen setup. Intended
+behavior and who should repair a problem need separate evidence. Distinguish
+evaluator-only retrospective sources from information available at the historical
+cutoff. In A04, both sides pin six 1.17.0, which postdates the cutoff.
+
 The frozen negative product result also means Radar does not ship an automatic
 attribution agent, repair agent, GitHub integration, or production inference
 service.

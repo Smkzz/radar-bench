@@ -2,10 +2,10 @@
 
 ## Purpose
 
-Radar Bench measures executable safety and bounded causal-investigation behavior
-under a temporally blind interface. It distinguishes candidate-induced failures
-from baseline, dependency, packaging, platform, resolver, nondeterministic, and
-external-resource failures.
+Radar Bench evaluates how an investigator responds to a downstream failure.
+The legacy suites have important limitations in the evidence supplied and
+the attribution paths available. See the [research correction](docs/CORRECTION.md)
+before interpreting the historical results.
 
 ## Current package suite
 
@@ -13,8 +13,8 @@ The current package suite is `decisive-v1.2`: five historical executable cases
 and twenty constructed executable safety twins. It uses Docker Linux/x86-64 with
 evaluation networking denied. Historical wheelhouses are external,
 `RECONSTRUCT_ONLY` inputs. The package version is `1.1.1`; the v1.2 suite
-contract remains the immutable `1.1.0` contract so this patch changes no cases,
-labels, scoring, or evidence semantics.
+contract remains the immutable `1.1.0` contract for the released archive. The corrected checkout
+repairs scoring and verification without changing the historical cases.
 
 `decisive-v1.1` is the preserved corrected historical reference suite. It keeps
 the five sealed cases, frozen `v0.4`/`v0.5` baselines, and the canonical negative
@@ -33,16 +33,20 @@ status. Action-owner metrics use eligible labels only. Useful-experiment rate
 uses executed attempts. The mandatory case gates are the SciPy-side resolution
 for scikit-learn #30512 and unresolved semantic intent for pandas #45601.
 
-The v1.2 evaluator loads gold only after candidate execution. Candidate output
-cannot provide case identity, evaluator labels, or post-cutoff evidence. Each run
+The v1.2 host validates and reads the evaluator bundle before starting the
+candidate. It sends candidate observations separately and scores final predictions
+after execution. Each run
 uses fresh opaque episode IDs and records experiment receipts, cleanup, and
 network denial.
 
 ## Scientific result and boundary
 
-The preserved small-N evidence validates executable safety and historical runtime
-reproduction while rejecting the frozen agentic attribution hypothesis, including
-the cross-repository requirement. This is not a population estimate, a hidden
+The five historical comparisons reproduce specific changes in behavior. The
+frozen heuristic made zero component attributions and failed the mandatory
+SciPy case. Its adapters supplied no supported component, a prerequisite
+for issuing an attribution. This explains both the missing attributions and
+the perfect abstention count. The evidence supports stopping that pipeline.
+See the [versioned scoring notes](docs/SCORING.md). This is not a population estimate, a hidden
 test, a production-readiness claim, or evidence to build an autonomous
 attribution service.
 

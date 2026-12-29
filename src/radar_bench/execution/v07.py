@@ -352,7 +352,10 @@ class HermeticExecutor:
         recipe = case["capability_recipes"][request["capability"]]
         control = self._run_side(case, "control", recipe["control_command"])
         candidate = self._run_side(case, "candidate", recipe["candidate_command"])
-        if control["status"] != "COMPLETED" or candidate["status"] != "COMPLETED":
+        # Safety runners have only two valid exits. A failed Docker launch
+        # or a killed process is never evidence for a baseline failure.
+        if any(side.get("status") != "COMPLETED" or side.get("returncode") not in (0, 1)
+               for side in (control, candidate)):
             return {
                 "status": "EXECUTION_ERROR",
                 "request_id": request["request_id"],
